@@ -54,7 +54,7 @@ Pengunjung tidak perlu login. Mereka dapat melihat konten terbit, mencari dan me
 
 ### Admin pengurus
 
-Admin harus login dengan Firebase Authentication. Role admin disimpan sebagai custom claim yang diberikan melalui proses administratif yang terkontrol. Admin dapat mengelola semua konten dan pengaturan situs.
+Admin harus login dengan Firebase Authentication. Role admin disimpan pada dokumen `admins/{uid}` di Firestore dengan `role: "admin"` dan `active: true`. Dokumen ID harus sama dengan UID Authentication dan hanya dapat dikelola melalui proses administratif tepercaya. Admin dapat mengelola konten.
 
 ### Editor konten
 
@@ -290,7 +290,7 @@ Semua dokumen menyimpan `createdAt`, `updatedAt`, `createdBy`, dan `updatedBy` b
 - Firestore Rules menggunakan deny-by-default.
 - Dokumen atau collection yang dapat dibaca publik hanya boleh berisi field publik. Firestore Rules tidak menyaring field individual dalam dokumen; data privat harus berada di dokumen atau collection terpisah yang tidak dapat dibaca publik.
 - Aturan publik membatasi akses pada data publik berstatus published; draft dan catatan internal dipisahkan.
-- Hanya pengguna terautentikasi dengan custom claim admin dapat menulis lewat alur yang diizinkan.
+- Hanya pengguna terautentikasi dengan dokumen `admins/{uid}` aktif dan role `admin` dapat menulis lewat alur yang diizinkan.
 - Operasi admin dan pembuatan ImageKit token menggunakan Firebase Functions dengan verifikasi ID token dan role.
 - Firebase App Check diaktifkan untuk melindungi akses aplikasi dari klien yang tidak sah; konfigurasi enforcement dicatat per environment.
 - Tidak ada secret di browser. API key Firebase web bukan pengganti Security Rules.

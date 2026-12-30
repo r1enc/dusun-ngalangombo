@@ -17,11 +17,11 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
       const password = String(data.get('password') ?? '');
       message.textContent = 'Sedang masuk…';
       try {
-        const [{ auth }, { signInWithEmailAndPassword, signOut }] = await Promise.all([import('../../lib/firebase-auth'), import('firebase/auth')]);
-        if (!auth) throw new Error('Konfigurasi Firebase belum lengkap.');
+        const [{ auth }, { db }, { doc, getDoc }, { signInWithEmailAndPassword, signOut }] = await Promise.all([import('../../lib/firebase-auth'), import('../../lib/firebase-db'), import('firebase/firestore'), import('firebase/auth')]);
+        if (!auth || !db) throw new Error('Konfigurasi Firebase belum lengkap.');
         const credential = await signInWithEmailAndPassword(auth, email, password);
-        const token = await credential.user.getIdTokenResult(true);
-        if (!('admin' in token.claims) || token.claims.admin !== true) {
+        const adminRecord = await getDoc(doc(db, 'admins', credential.user.uid));
+        if (!adminRecord.exists() || adminRecord.data().role !== 'admin' || adminRecord.data().active !== true) {
           await signOut(auth);
           throw new Error('Akun ini belum diberi hak akses pengurus.');
         }

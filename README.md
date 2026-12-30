@@ -21,16 +21,7 @@ Situs informasi ringan berbahasa Indonesia untuk Dusun Ngalangombo. Dibuat denga
 2. Aktifkan Cloud Firestore, Firebase Authentication dengan Email/Password, Firebase App Check reCAPTCHA v3, dan Cloud Functions.
 3. Salin konfigurasi Firebase Web App ke `.env` lokal sebagai `PUBLIC_FIREBASE_*`.
 4. Deploy Firestore Rules dari `firestore.rules` dan tinjau akses dengan akun publik serta admin sebelum memakai data produksi.
-5. Buat akun admin di Firebase Authentication. Custom claim admin harus diberikan oleh environment tepercaya memakai Firebase Admin SDK:
-
-   ```powershell
-   cd functions
-   npm install
-   $env:GOOGLE_APPLICATION_CREDENTIALS = 'C:\path\to\service-account.json'
-   node .\set-admin-claim.mjs admin@example.org
-   ```
-
-   Service account tidak boleh dimasukkan ke repository. Setelah claim diberikan, admin harus keluar lalu masuk kembali.
+5. Buat akun admin di Firebase Authentication, lalu buat dokumen `admins/{UID_AUTH}` di Firestore. Isi `role` (string) dengan `admin` dan `active` (boolean) dengan `true`. Salin UID dari daftar Authentication, bukan alamat email, untuk ID dokumen. Tambahkan `email` (string) dan `createdAt` (timestamp) jika diinginkan. Dokumen role pertama dibuat manual lewat Firebase Console; aturan aplikasi melarang perubahan role dari browser.
 6. Simpan private key ImageKit sebagai secret Firebase Functions:
 
    ```powershell
@@ -48,7 +39,7 @@ Situs informasi ringan berbahasa Indonesia untuk Dusun Ngalangombo. Dibuat denga
 
 - Upload dimulai dari panel admin setelah login.
 - Browser meminta token upload singkat ke callable Firebase Function.
-- Function memeriksa custom claim admin dan membuat signature memakai secret server.
+- Function memeriksa dokumen `admins/{uid}` dan membuat signature memakai secret server.
 - File diunggah langsung ke ImageKit; file ID, URL, ukuran, dan alt text disimpan di Firestore.
 - Private key ImageKit hanya disimpan sebagai Firebase Functions secret.
 
@@ -74,6 +65,7 @@ Daftar berita, daftar UMKM, dan marker peta membaca dokumen berstatus `published
 - `mapPlaces`
 - `populationStats`
 - `siteSettings`
+- `admins` (role pengurus; dokumen ID harus sama dengan UID Firebase Authentication)
 
 Dokumen yang dapat dibaca publik hanya boleh berisi data publik. Jangan menaruh nomor privat, catatan internal, atau data pribadi warga pada dokumen yang dapat dibaca publik.
 

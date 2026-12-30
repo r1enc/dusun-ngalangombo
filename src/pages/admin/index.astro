@@ -28,7 +28,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
   </section>
   <script>
     import { onAuthStateChanged, signOut } from 'firebase/auth';
-    import { addDoc, collection, getDocs, orderBy, query, serverTimestamp, updateDoc, doc } from 'firebase/firestore';
+    import { addDoc, collection, getDoc, getDocs, orderBy, query, serverTimestamp, updateDoc, doc } from 'firebase/firestore';
     import { httpsCallable } from 'firebase/functions';
     import { appCheckReady, firebaseReady } from '../../lib/firebase';
     import { auth } from '../../lib/firebase-auth';
@@ -85,8 +85,8 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
       onAuthStateChanged(auth, async (user) => {
         currentUser = user;
         if (!user) { window.location.replace('/admin/login/'); return; }
-        const token = await user.getIdTokenResult();
-        if (token.claims.admin !== true) { await signOut(auth); window.location.replace('/admin/login/'); return; }
+        const adminRecord = db ? await getDoc(doc(db, 'admins', user.uid)) : null;
+        if (!adminRecord?.exists() || adminRecord.data().role !== 'admin' || adminRecord.data().active !== true) { await signOut(auth); window.location.replace('/admin/login/'); return; }
         if (status) status.textContent = `Masuk sebagai ${user.email ?? 'pengurus'}.`;
         if (dashboard) dashboard.hidden = false;
         if (logout) logout.hidden = false;
