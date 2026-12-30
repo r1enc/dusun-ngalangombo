@@ -41,7 +41,7 @@ const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : A
   <body>
     <a class="skip-link" href="#isi">Lewati ke konten</a>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Ngalangombo, beranda"><img class="wordmark" src="/images/ngalangombo-wordmark.png" alt="ngalangombo" /><small>Kalurahan Dadapayu · Semanu</small></a>
+      <a class="brand" href="/" aria-label="Ngalangombo, beranda"><img class="wordmark" src="/images/ngalangombo-logo.webp" alt="Logo Ngalangombo" /><small>Kalurahan Dadapayu · Semanu</small></a>
       <nav class="desktop-nav" aria-label="Navigasi utama">
         {navigation.map((item) => <a href={item.href} class:list={{ active: isActive(item.href) }}>{item.label}</a>)}
       </nav>
@@ -65,7 +65,7 @@ const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : A
         <div class="footer-address"><span class="eyebrow">ALAMAT</span><p>{site.address}</p></div>
         <nav class="footer-shortcuts" aria-label="Tautan cepat"><div>{navigation.map((item) => <a href={item.href}>{item.label}<span aria-hidden="true">↗</span></a>)}<a href="/kontak/">Kontak<span aria-hidden="true">↗</span></a></div></nav>
       </div>
-      <div class="footer-wordmark-wrap"><a class="brand footer-brand" href="/" aria-label="Ngalangombo, beranda"><img class="wordmark" src="/images/ngalangombo-wordmark.png" alt="ngalangombo" /></a><span>© {new Date().getFullYear()} Dusun Ngalangombo</span></div>
+      <div class="footer-wordmark-wrap"><a class="brand footer-brand" href="/" aria-label="Ngalangombo, beranda"><img class="wordmark" src="/images/ngalangombo-logo.webp" alt="Logo Ngalangombo" /></a><div class="footer-credit"><span>Dibuat oleh KKNT 52 UDB</span><img src="/images/rrean-logo.webp" alt="Logo RREAN" loading="lazy" /></div></div>
       <div class="footer-bottom"><span>Informasi untuk warga dan pengunjung</span></div>
     </footer>
     <script>

@@ -25,7 +25,7 @@ import { regions, site } from '../data/site';
         <span class="eyebrow">[ TENTANG DUSUN ]</span>
         <h2 id="tentang-title">Empat RT di satu dusun di Kalurahan Dadapayu, Kapanewon Semanu, Kabupaten Gunung Kidul — masing-masing dengan ladang, keluarga, dan ceritanya sendiri.</h2>
         <p>{site.intro} <em>Supaya siapa pun bisa mengenal Ngalangombo, bahkan dari jauh.</em></p>
-        <div class="about-stat"><strong>4</strong><span>RT<br />WILAYAH</span></div>
+        <div class="about-stat"><strong>4</strong><span>WILAYAH<br />RT</span></div>
         <a class="outline-link" href="/penduduk/">Data penduduk <span aria-hidden="true">→</span></a>
       </div>
       <div class="about-tree">
@@ -110,8 +110,8 @@ import { regions, site } from '../data/site';
         publishedNews = newsResult.docs.map((doc) => ({ id: doc.id, ...doc.data() })).sort((a, b) => (dateValue(b.publishedAt)?.getTime() || 0) - (dateValue(a.publishedAt)?.getTime() || 0)).slice(0, 3);
         mapPlaces = placesResult.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
         renderRt();
-        if (newsResults) for (const item of publishedNews) {
-          const row = document.createElement('a'); row.className = 'home-news-row'; row.href = `/berita/${String(item.slug || item.id)}/`;
+        if (newsResults) for (const [index, item] of publishedNews.entries()) {
+          const row = document.createElement('a'); row.className = `home-news-row${index === 0 ? ' is-featured' : ''}`; row.href = `/berita/?slug=${encodeURIComponent(String(item.slug || item.id))}`;
           if (item.image?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(item.image.url), 360); image.alt = String(item.image.alt || item.title || 'Foto kabar dusun'); image.loading = 'lazy'; row.append(image); }
           const content = document.createElement('span'); content.className = 'home-news-row-copy';
           const title = document.createElement('strong'); title.textContent = String(item.title || 'Kabar dusun');
