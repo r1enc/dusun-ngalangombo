@@ -2,8 +2,8 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 ---
 <SiteLayout title="UMKM Ngalangombo | Usaha dan Jasa Warga" description="Temukan usaha dan jasa warga Dusun Ngalangombo. Informasi ditampilkan setelah dikonfirmasi pemilik usaha.">
-  <header class="page-hero"><span class="eyebrow">[ UMKM DUSUN ]</span><h1>Karya dan jasa warga</h1><p>Kenali usaha lokal dan hubungi pemiliknya lewat informasi yang disetujui untuk ditampilkan.</p></header>
-  <section class="page-content"><p class="umkm-status" id="umkm-status" role="status">Memuat katalog usaha…</p><div id="umkm-grid" class="card-grid"></div><div class="empty-state" id="umkm-empty" hidden><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada usaha di sini</h2><p>Belum ada UMKM yang diterbitkan. Coba cek lagi nanti.</p></div><p class="center-back"><a class="text-link" href="/">Kembali ke beranda <span aria-hidden="true">→</span></a></p></section>
+  <header class="page-hero umkm-hero"><span class="eyebrow">[ UMKM DUSUN ]</span><h1>Karya dan jasa<br /><em>warga</em></h1><p>Pesan langsung ke pembuatnya lewat WhatsApp, tanpa perantara.</p></header>
+  <section class="page-content umkm-content"><div id="umkm-grid" class="card-grid"></div><div class="empty-state" id="umkm-empty" hidden><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada usaha di sini.</h2><p>Usaha warga akan tampil di sini setelah didaftarkan pengurus dusun.</p><a class="pill-link" href="/">Kembali ke beranda <span aria-hidden="true">→</span></a></div><p class="umkm-status" id="umkm-status" role="status" hidden></p></section>
   <script>
     import { firebaseReady } from '../../lib/firebase';
     import { optimizedImageUrl } from '../../lib/imagekit-url';
@@ -41,7 +41,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
             card.append(image, body); grid.append(card);
           }
         } else { empty.hidden = false; if (status) status.hidden = true; }
-      } catch { empty.hidden = true; if (status) status.textContent = 'Katalog belum dapat dimuat. Silakan coba lagi nanti.'; }
-    } else if (status) status.textContent = 'Katalog belum dapat dimuat saat ini.';
+      } catch { empty.hidden = true; if (status) { status.hidden = false; status.textContent = 'Katalog belum dapat dimuat. Silakan coba lagi nanti.'; } }
+    } else if (empty) { empty.hidden = false; if (status) status.hidden = true; }
   </script>
 </SiteLayout>

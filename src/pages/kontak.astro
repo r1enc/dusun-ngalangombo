@@ -3,9 +3,8 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import MapPanel from '../components/MapPanel.astro';
 import { site } from '../data/site';
 ---
-<SiteLayout title="Kontak dan Lokasi Dusun Ngalangombo" description="Informasi alamat dan peta lokasi Dusun Ngalangombo.">
-  <header class="page-hero"><span class="eyebrow">[ KONTAK ]</span><h1>Mampir ke Ngalangombo</h1><p>Untuk kunjungan, informasi dusun, atau pertanyaan, gunakan kontak publik yang akan dicantumkan di halaman ini.</p></header>
-  <section class="page-content contact-grid"><div class="contact-panel"><span class="eyebrow">[ HUBUNGI ADMIN ]</span><h2>Kontak dusun</h2><p>Nomor WhatsApp admin belum diisi. Kontak akan ditampilkan setelah diverifikasi pengurus.</p></div><div class="contact-panel"><span class="eyebrow">[ LOKASI ]</span><h2>Alamat dusun</h2><p>{site.address}</p></div></section>
-  <MapPanel heading={false} />
-  <section class="page-content"><div class="contact-panel"><span class="eyebrow">[ DARURAT ]</span><h2>Nomor darurat</h2><p>Daftar nomor darurat akan dimuat setelah sumber dan relevansinya untuk wilayah dikonfirmasi.</p></div></section>
+<SiteLayout title="Kontak Dusun Ngalangombo" description="Informasi kontak dan alamat Dusun Ngalangombo, Kalurahan Dadapayu, Semanu.">
+  <header class="page-hero contact-hero"><span class="eyebrow">[ KONTAK ]</span><h1>Mampir <em>ke</em><br />Ngalangombo</h1><p>Untuk kunjungan, pesanan UMKM, atau pertanyaan tentang dusun, hubungi pengurus melalui kontak publik.</p></header>
+  <section class="page-content contact-details"><div class="contact-panel"><span class="eyebrow">[ HUBUNGI ADMIN ]</span><h2>Kontak dusun</h2><p>Nomor WhatsApp admin belum diisi. Kontak publik akan ditampilkan setelah diverifikasi pengurus.</p></div><div class="contact-panel"><span class="eyebrow">[ LOKASI ]</span><h2>Alamat</h2><p>{site.address}</p></div></section>
+  <div class="contact-map"><MapPanel heading={false} /></div>
 </SiteLayout>

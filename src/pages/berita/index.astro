@@ -2,13 +2,16 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 ---
 <SiteLayout title="Kabar Ngalangombo | Kegiatan dan Pengumuman Warga" description="Baca kabar, pengumuman, dan catatan kegiatan Dusun Ngalangombo.">
-  <header class="page-hero"><span class="eyebrow">[ KABAR DUSUN ]</span><h1>Kabar dari dusun</h1><p>Catatan kegiatan dan pengumuman warga Ngalangombo.</p></header>
-  <section class="page-content"><form class="news-search" id="news-search"><label class="sr-only" for="news-query">Cari kabar</label><input id="news-query" type="search" placeholder="Cari kabar dusun" /><button type="submit">Cari</button></form><div class="filter-row" id="news-categories" aria-label="Kategori kabar"><button class="filter-chip active" type="button" data-category="all">Semua</button></div><div class="card-grid" id="news-grid"></div><div class="empty-state" id="news-empty"><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada kabar</h2><p>Pengumuman dan cerita kegiatan akan tampil setelah diterbitkan pengurus.</p></div></section>
+  <header class="page-hero news-hero"><span class="eyebrow">[ KABAR DUSUN ]</span><h1>Kabar <em>dari</em> dusun</h1><p>Cerita dan catatan kegiatan warga Ngalangombo.</p></header>
+  <section class="page-content news-content"><article class="news-feature" id="news-feature" hidden></article><article class="news-detail-view" id="news-detail-view" hidden></article><div id="news-listing"><form class="news-search" id="news-search"><label class="sr-only" for="news-query">Cari kabar</label><input id="news-query" type="search" name="query" placeholder="Cari kabar…" /><button type="submit">Cari</button></form><div class="filter-row" id="news-categories" aria-label="Kategori kabar"><button class="filter-chip active" type="button" data-category="all">Semua</button></div><div class="news-list" id="news-grid"></div><div class="empty-state" id="news-empty"><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada kabar.</h2><p>Pengumuman dan cerita kegiatan akan tampil setelah diterbitkan pengurus.</p></div></div></section>
   <script>
     import { firebaseReady } from '../../lib/firebase';
     import { optimizedImageUrl } from '../../lib/imagekit-url';
     const grid = document.querySelector<HTMLElement>('#news-grid');
     const empty = document.querySelector<HTMLElement>('#news-empty');
+    const featured = document.querySelector<HTMLElement>('#news-feature');
+    const detailView = document.querySelector<HTMLElement>('#news-detail-view');
+    const listing = document.querySelector<HTMLElement>('#news-listing');
     const categories = document.querySelector<HTMLElement>('#news-categories');
     const search = document.querySelector<HTMLFormElement>('#news-search');
     let selectedCategory = 'all'; let searchText = '';
@@ -21,27 +24,51 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
         const items = results.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => (dateValue(b.publishedAt)?.getTime() || 0) - (dateValue(a.publishedAt)?.getTime() || 0));
         const categoryNames = [...new Set(items.map((item) => String(item.category || 'Informasi')))];
         for (const name of categoryNames) { const button = document.createElement('button'); button.type = 'button'; button.className = 'filter-chip'; button.dataset.category = name; button.textContent = name; categories.append(button); }
-        const render = () => {
+      const render = () => {
           grid.replaceChildren();
+        featured?.replaceChildren();
           const filtered = items.filter((item) => (selectedCategory === 'all' || item.category === selectedCategory) && `${item.title || ''} ${item.summary || ''}`.toLowerCase().includes(searchText));
           empty.hidden = filtered.length > 0;
+        categories.hidden = items.length === 0;
           if (!items.length) { empty.querySelector('p')!.textContent = 'Pengumuman dan cerita kegiatan akan tampil setelah diterbitkan pengurus.'; return; }
           if (!filtered.length) { empty.querySelector('h2')!.textContent = 'Kabar tidak ditemukan'; empty.querySelector('p')!.textContent = 'Coba kata kunci atau kategori lain.'; return; }
-          for (const item of filtered) {
-            const card = document.createElement('article'); card.className = 'content-card';
-            const image = document.createElement('div'); image.className = 'card-art'; if (item.image?.url) { const photo = document.createElement('img'); photo.src = optimizedImageUrl(item.image.url, 720); photo.alt = item.image.alt || item.title || 'Foto kegiatan dusun'; photo.loading = 'lazy'; image.append(photo); }
-            const body = document.createElement('div'); body.className = 'card-body';
+        const drawImage = (target: HTMLElement, item: any, width: number) => { if (!item.image?.url) return; const photo = document.createElement('img'); photo.src = optimizedImageUrl(item.image.url, width); photo.alt = item.image.alt || item.title || 'Foto kegiatan dusun'; photo.loading = 'lazy'; target.append(photo); };
+        const first = filtered[0];
+        if (featured) {
+          const card = document.createElement('a'); card.className = 'news-feature-card'; card.href = `/berita/?slug=${encodeURIComponent(String(first.slug || first.id))}`;
+          const image = document.createElement('div'); image.className = 'news-feature-image'; drawImage(image, first, 1100);
+          const body = document.createElement('div'); body.className = 'news-feature-copy';
+          const date = dateValue(first.publishedAt);
+          const meta = document.createElement('span'); meta.className = 'news-feature-meta'; meta.textContent = `${first.category || 'Informasi'}${date && !Number.isNaN(date.getTime()) ? ` · ${date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}` : ''}`;
+          const title = document.createElement('strong'); title.textContent = first.title || 'Kabar dusun'; body.append(meta, title); card.append(image, body); featured.append(card); featured.hidden = false;
+        }
+        for (const item of filtered.slice(1)) {
+          const card = document.createElement('a'); card.className = 'news-list-row'; card.href = `/berita/?slug=${encodeURIComponent(String(item.slug || item.id))}`;
+          const body = document.createElement('span'); body.className = 'news-list-copy';
             const publishedDate = dateValue(item.publishedAt);
-            const meta = document.createElement('span'); meta.className = 'eyebrow'; meta.textContent = `${item.category || 'Informasi'} · ${publishedDate && !Number.isNaN(publishedDate.getTime()) ? publishedDate.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : ''}`;
+          const meta = document.createElement('span'); meta.textContent = `${publishedDate && !Number.isNaN(publishedDate.getTime()) ? publishedDate.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : ''} · ${item.category || 'Informasi'}`;
             const heading = document.createElement('h2'); heading.textContent = item.title || 'Kabar dusun';
-            const summary = document.createElement('p'); summary.textContent = item.summary || item.body || '';
-            body.append(meta, heading, summary); card.append(image, body); grid.append(card);
+          body.append(meta, heading); drawImage(card, item, 440); card.append(body); grid.append(card);
           }
         };
         categories.addEventListener('click', (event) => { const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-category]'); if (!button) return; selectedCategory = button.dataset.category || 'all'; categories.querySelectorAll('.filter-chip').forEach((chip) => chip.classList.toggle('active', chip === button)); render(); });
         search.addEventListener('submit', (event) => { event.preventDefault(); searchText = String(new FormData(search).get('query') || '').toLowerCase().trim(); render(); });
-        const queryInput = search.querySelector<HTMLInputElement>('input'); if (queryInput) queryInput.name = 'query';
         render();
+        const requestedSlug = new URLSearchParams(window.location.search).get('slug');
+        const article = requestedSlug && items.find((item) => String(item.slug || item.id) === requestedSlug);
+        if (article && detailView && listing) {
+          listing.hidden = true;
+          if (featured) featured.hidden = true;
+          const back = document.createElement('a'); back.className = 'text-link'; back.href = '/berita/'; back.textContent = '← Kembali ke kabar';
+          const meta = document.createElement('span'); meta.className = 'eyebrow'; const date = dateValue(article.publishedAt); meta.textContent = `${article.category || 'Informasi'}${date && !Number.isNaN(date.getTime()) ? ` · ${date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}` : ''}`;
+          const title = document.createElement('h2'); title.textContent = article.title || 'Kabar dusun';
+          const summary = document.createElement('p'); summary.className = 'news-detail-summary'; summary.textContent = article.summary || '';
+          detailView.append(back);
+          if (article.image?.url) { const image = document.createElement('img'); image.className = 'news-detail-image'; image.src = optimizedImageUrl(article.image.url, 1400); image.alt = article.image.alt || article.title || 'Foto kegiatan dusun'; detailView.append(image); }
+          detailView.append(meta, title, summary);
+          const body = document.createElement('div'); body.className = 'news-detail-body'; body.textContent = article.body || '';
+          detailView.append(body); detailView.hidden = false;
+        }
       } catch { empty.querySelector('p')!.textContent = 'Kabar belum dapat dimuat. Silakan coba lagi nanti.'; }
     }
   </script>
