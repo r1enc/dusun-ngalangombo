@@ -5,30 +5,25 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
   <header class="page-hero"><span class="eyebrow">[ AREA PENGURUS ]</span><h1>Masuk pengurus</h1><p>Gunakan akun yang sudah didaftarkan untuk mengelola konten dusun.</p></header>
   <section class="page-content"><form class="admin-card" id="login-form"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required /><label for="password">Kata sandi</label><input id="password" name="password" type="password" autocomplete="current-password" required /><button type="submit">Masuk</button><p class="form-message" id="login-message" role="status">Menghubungkan akun pengurus…</p></form></section>
   <script>
-    import { firebaseReady } from '../../lib/firebase';
+    import { getClientAuth, loginAdminWithCredentials } from '../../lib/firebase/client';
     const form = document.querySelector<HTMLFormElement>('#login-form');
     const message = document.querySelector<HTMLElement>('#login-message');
-    if (message && !firebaseReady) message.textContent = 'Konfigurasi Firebase belum dipasang. Isi environment Firebase untuk mengaktifkan login.';
+    const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const emailInput = form?.querySelector<HTMLInputElement>('#email');
+    const passwordInput = form?.querySelector<HTMLInputElement>('#password');
+    try { getClientAuth(); }
+    catch { if (message) message.textContent = 'Konfigurasi Firebase belum tersedia atau belum benar.'; }
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!firebaseReady || !message) return;
-      const data = new FormData(form);
-      const email = String(data.get('email') ?? '');
-      const password = String(data.get('password') ?? '');
-      message.textContent = 'Sedang masuk…';
+      if (!message || !emailInput || !passwordInput) return;
+      if (submit) submit.disabled = true;
+      message.textContent = 'Menghubungi Firebase Authentication…';
       try {
-        const [{ auth }, { db }, { doc, getDoc }, { signInWithEmailAndPassword, signOut }] = await Promise.all([import('../../lib/firebase-auth'), import('../../lib/firebase-db'), import('firebase/firestore'), import('firebase/auth')]);
-        if (!auth || !db) throw new Error('Konfigurasi Firebase belum lengkap.');
-        const credential = await signInWithEmailAndPassword(auth, email, password);
-        const adminRecord = await getDoc(doc(db, 'admins', credential.user.uid));
-        if (!adminRecord.exists() || adminRecord.data().role !== 'admin' || adminRecord.data().active !== true) {
-          await signOut(auth);
-          throw new Error('Akun ini belum diberi hak akses pengurus.');
-        }
+        await loginAdminWithCredentials(emailInput.value.trim(), passwordInput.value, (progress) => { message.textContent = progress; });
         window.location.assign('/admin/');
       } catch (error) {
         const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
-        if (error instanceof Error && error.message.includes('hak akses')) {
+        if (error instanceof Error && (error.name === 'AdminVerificationError' || error.name === 'LoginStageTimeoutError')) {
           message.textContent = error.message;
         } else if (code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password') {
           message.textContent = 'Email atau kata sandi tidak cocok dengan akun Firebase Authentication.';
@@ -36,11 +31,11 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
           message.textContent = 'Metode Email/Password belum diaktifkan di Firebase Authentication.';
         } else if (code === 'auth/unauthorized-domain') {
           message.textContent = 'Domain localhost belum diizinkan. Tambahkan localhost di Authentication → Settings → Authorized domains.';
-        } else if (code === 'permission-denied' || code === 'firestore/permission-denied') {
-          message.textContent = 'Login berhasil, tetapi Firestore menolak akses. Pastikan dokumen admins/{UID} ada dan Rules terbaru sudah dipasang.';
         } else {
           message.textContent = code ? `Firebase gagal (${code}). Periksa konfigurasi dan pengaturan proyek.` : 'Firebase gagal menghubungkan akun. Periksa konfigurasi proyek lalu coba lagi.';
         }
+      } finally {
+        if (submit) submit.disabled = false;
       }
     });
   </script>

@@ -12,12 +12,13 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
     const categories = document.querySelector<HTMLElement>('#news-categories');
     const search = document.querySelector<HTMLFormElement>('#news-search');
     let selectedCategory = 'all'; let searchText = '';
+    const dateValue = (value: any) => value?.toDate instanceof Function ? value.toDate() : typeof value === 'string' ? new Date(value) : value?.seconds ? new Date(value.seconds * 1000) : null;
     if (firebaseReady && grid && empty && categories && search) {
       try {
         const [{ db }, { collection, getDocs, query, where }] = await Promise.all([import('../../lib/firebase-public-db'), import('firebase/firestore/lite')]);
         if (!db) throw new Error('Firebase belum aktif.');
         const results = await getDocs(query(collection(db, 'news'), where('status', '==', 'published')));
-        const items = results.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => Number(b.publishedAt?.seconds ?? 0) - Number(a.publishedAt?.seconds ?? 0));
+        const items = results.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => (dateValue(b.publishedAt)?.getTime() || 0) - (dateValue(a.publishedAt)?.getTime() || 0));
         const categoryNames = [...new Set(items.map((item) => String(item.category || 'Informasi')))];
         for (const name of categoryNames) { const button = document.createElement('button'); button.type = 'button'; button.className = 'filter-chip'; button.dataset.category = name; button.textContent = name; categories.append(button); }
         const render = () => {
@@ -30,7 +31,8 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
             const card = document.createElement('article'); card.className = 'content-card';
             const image = document.createElement('div'); image.className = 'card-art'; if (item.image?.url) { const photo = document.createElement('img'); photo.src = optimizedImageUrl(item.image.url, 720); photo.alt = item.image.alt || item.title || 'Foto kegiatan dusun'; photo.loading = 'lazy'; image.append(photo); }
             const body = document.createElement('div'); body.className = 'card-body';
-            const meta = document.createElement('span'); meta.className = 'eyebrow'; meta.textContent = `${item.category || 'Informasi'} · ${item.publishedAt?.toDate ? item.publishedAt.toDate().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : ''}`;
+            const publishedDate = dateValue(item.publishedAt);
+            const meta = document.createElement('span'); meta.className = 'eyebrow'; meta.textContent = `${item.category || 'Informasi'} · ${publishedDate && !Number.isNaN(publishedDate.getTime()) ? publishedDate.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : ''}`;
             const heading = document.createElement('h2'); heading.textContent = item.title || 'Kabar dusun';
             const summary = document.createElement('p'); summary.textContent = item.summary || item.body || '';
             body.append(meta, heading, summary); card.append(image, body); grid.append(card);

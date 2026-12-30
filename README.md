@@ -1,82 +1,59 @@
 # Situs Dusun Ngalangombo
 
-Situs informasi ringan berbahasa Indonesia untuk Dusun Ngalangombo. Dibuat dengan Astro, Firebase Cloud Firestore/Auth/Functions, ImageKit, dan peta SVG interaktif.
+Situs informasi ringan berbahasa Indonesia. Halaman publik dibuat dengan Astro; panel pengurus berjalan melalui Netlify SSR, Firebase Authentication, Firestore REST, dan ImageKit.
 
 ## Jalankan lokal
 
-1. Salin `.env.example` menjadi `.env`.
-2. Isi konfigurasi Firebase Web App dan ImageKit public settings. Halaman publik tetap dapat dibuka tanpa Firebase, tetapi login admin dan konten Firestore tidak aktif.
-3. Pasang dependensi lalu jalankan:
+Gunakan Node.js 22.12 atau lebih baru, lalu:
 
-   ```powershell
-   npm install
-   npm run dev
-   ```
+```powershell
+cd D:\Dukuh\site
+npm install
+npm run dev
+```
 
-4. Buka URL yang dicetak Astro.
+Salin `.env.example` menjadi `.env` dan isi konfigurasi Firebase Web, ImageKit, serta URL situs. File `.env` diabaikan Git dan tidak diunggah ke repository.
 
 ## Firebase
 
-1. Buat project Firebase terpisah untuk development dan produksi.
-2. Aktifkan Cloud Firestore, Firebase Authentication dengan Email/Password, Firebase App Check reCAPTCHA v3, dan Cloud Functions.
-3. Salin konfigurasi Firebase Web App ke `.env` lokal sebagai `PUBLIC_FIREBASE_*`.
-4. Deploy Firestore Rules dari `firestore.rules` dan tinjau akses dengan akun publik serta admin sebelum memakai data produksi.
-5. Buat akun admin di Firebase Authentication, lalu buat dokumen `admins/{UID_AUTH}` di Firestore. Isi `role` (string) dengan `admin` dan `active` (boolean) dengan `true`. Salin UID dari daftar Authentication, bukan alamat email, untuk ID dokumen. Tambahkan `email` (string) dan `createdAt` (timestamp) jika diinginkan. Dokumen role pertama dibuat manual lewat Firebase Console; aturan aplikasi melarang perubahan role dari browser.
-6. Simpan private key ImageKit sebagai secret Firebase Functions:
+1. Aktifkan Email/Password di Firebase Authentication dan buat akun pengurus.
+2. Aktifkan Firestore Database.
+3. Ambil UID akun dari Authentication → Users. Buat dokumen `admins/{UID}` dengan field:
+   - `email` (string): email akun Authentication (opsional, tetapi disarankan)
+   - `role` (string): `admin`
+   - `active` (boolean): `true`
+4. Pasang rules dari repository:
 
    ```powershell
-   firebase functions:secrets:set IMAGEKIT_PRIVATE_KEY
+   npx -y firebase-tools@latest login
+   npx -y firebase-tools@latest deploy --only firestore:rules --project dusun-ngalangombo
    ```
 
-7. Deploy Functions dan Hosting:
+Panel login memvalidasi token Firebase di server, mencocokkan email/UID/role/active dengan `admins/{UID}`, lalu membuat cookie sesi HttpOnly. Operasi admin ke Firestore meneruskan token akun tersebut, sehingga Firestore Rules tetap menjadi pemeriksa akses. Tidak ada service-account key di server situs.
 
-   ```powershell
-   npm run build
-   firebase deploy --only firestore:rules,functions,hosting
-   ```
+## Netlify
 
-## ImageKit
+Hubungkan repository ke Netlify dengan build command `npm run build` dan publish directory `dist-netlify` (sudah tercatat di `netlify.toml`). Tambahkan variabel environment berikut pada Netlify:
 
-- Upload dimulai dari panel admin setelah login.
-- Browser meminta token upload singkat ke callable Firebase Function.
-- Function memeriksa dokumen `admins/{uid}` dan membuat signature memakai secret server.
-- File diunggah langsung ke ImageKit; file ID, URL, ukuran, dan alt text disimpan di Firestore.
-- Private key ImageKit hanya disimpan sebagai Firebase Functions secret.
+- `PUBLIC_FIREBASE_API_KEY`
+- `PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `PUBLIC_FIREBASE_PROJECT_ID`
+- `PUBLIC_FIREBASE_APP_ID`
+- `PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+- `PUBLIC_IMAGEKIT_PUBLIC_KEY`
+- `PUBLIC_IMAGEKIT_URL_ENDPOINT`
+- `IMAGEKIT_PRIVATE_KEY` (secret server, jangan masukkan ke kode atau Git)
+- `PUBLIC_SITE_URL`
 
-## Konten dan data yang masih perlu diganti
+Tambahkan domain Netlify ke daftar Authorized domains Firebase Authentication. Pastikan Rules Firestore sudah di-deploy sebelum menguji dashboard.
 
-- Koordinat serta polygon batas dusun dan masing-masing RT.
-- Nama dan alamat administratif resmi.
-- Fasilitas dan titik lokasi sebenarnya.
-- Sejarah, berita, data penduduk agregat, UMKM, foto, dan kontak yang telah disetujui.
-- `site` URL dan sitemap setelah domain final diketahui.
+## Konten dan peta
 
-Geometri peta yang ada merupakan ilustrasi tata letak untuk review visual dan interaksi. Jangan dipakai sebagai batas geografis resmi. Panel admin saat ini dapat mengelola titik tempat, tetapi polygon batas RT/dusun masih perlu dimasukkan melalui source map sampai editor geometri tersedia.
+Admin mengelola `news`, `umkm`, `galleryAlbums`, dan `mapPlaces`. File foto dikirim langsung ke ImageKit memakai signature yang dibuat API server Netlify. Berita/UMKM/titik peta berstatus `published` dibaca halaman publik.
 
-Daftar berita, daftar UMKM, dan marker peta membaca dokumen berstatus `published` dari Firestore Lite. Perubahan itu tampil saat halaman dibuka kembali. Halaman publik lain dirender statis. Jika slug atau metadata detail perlu dirender menjadi halaman SEO tersendiri, data perlu dimasukkan ke source data saat ini dan situs dibangun ulang; sinkronisasi otomatis dari Firestore untuk route detail belum disediakan.
-
-## Struktur koleksi Firestore
-
-- `news`
-- `umkm`
-- `galleryAlbums`
-- `galleryPhotos`
-- `mapRegions`
-- `mapPlaces`
-- `populationStats`
-- `siteSettings`
-- `admins` (role pengurus; dokumen ID harus sama dengan UID Firebase Authentication)
-
-Dokumen yang dapat dibaca publik hanya boleh berisi data publik. Jangan menaruh nomor privat, catatan internal, atau data pribadi warga pada dokumen yang dapat dibaca publik.
+Polygon peta saat ini masih ilustrasi. Ganti dengan batas resmi dan koordinat fasilitas sebelum dipakai sebagai informasi geografis.
 
 ## Rute
 
-- `/`
-- `/profil/`
-- `/umkm/`
-- `/berita/`
-- `/galeri/`
-- `/penduduk/`
-- `/kontak/`
-- `/admin/login/`
-- `/admin/`
+- `/`, `/profil/`, `/umkm/`, `/berita/`, `/galeri/`, `/penduduk/`, `/kontak/`
+- `/admin/login/`, `/admin/`

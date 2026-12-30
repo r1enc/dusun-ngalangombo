@@ -1,5 +1,8 @@
 node_modules/
 dist/
+dist-netlify/
+.netlify/
+.tmp/
 .astro/
 .env
 .env.*

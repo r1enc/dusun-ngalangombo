@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
+export const prerender = true;
 import { news } from '../../data/site';
 export function getStaticPaths() { return news.map((article) => ({ params: { slug: article.slug }, props: { article } })); }
 const { article } = Astro.props;
