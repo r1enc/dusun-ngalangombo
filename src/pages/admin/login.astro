@@ -30,9 +30,13 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
         } else if (code === 'auth/operation-not-allowed') {
           message.textContent = 'Metode Email/Password belum diaktifkan di Firebase Authentication.';
         } else if (code === 'auth/unauthorized-domain') {
-          message.textContent = 'Domain localhost belum diizinkan. Tambahkan localhost di Authentication → Settings → Authorized domains.';
+          message.textContent = 'Domain situs ini belum diizinkan. Tambahkan domain Pages ke Authentication → Settings → Authorized domains.';
         } else {
-          message.textContent = code ? `Firebase gagal (${code}). Periksa konfigurasi dan pengaturan proyek.` : 'Firebase gagal menghubungkan akun. Periksa konfigurasi proyek lalu coba lagi.';
+          message.textContent = code
+            ? `Firebase gagal (${code}). Periksa konfigurasi dan pengaturan proyek.`
+            : error instanceof Error
+              ? `Firebase gagal: ${error.message}`
+              : 'Firebase gagal tanpa detail error. Buka Console browser untuk melihat penyebabnya.';
         }
       } finally {
         if (submit) submit.disabled = false;
