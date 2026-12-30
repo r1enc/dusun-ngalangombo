@@ -26,10 +26,30 @@ import { site } from '../data/site';
     <div class="about-copy"><span class="eyebrow">[ TENTANG DUSUN ]</span><h2 id="tentang-title">Satu dusun di <span class="soft">Ngalangombo</span> — rumah bagi ladang, keluarga, dan cerita warganya.</h2><p>{site.intro} Informasi wilayah dan sejarah dapat dilengkapi oleh pengurus dusun.</p><div class="about-stat"><strong>4</strong><span>RT<br />WILAYAH</span></div><a class="outline-link" href="/penduduk/">Data penduduk <span aria-hidden="true">→</span></a></div>
     <div><svg class="tree-illustration" viewBox="0 0 520 390" role="img" aria-label="Ilustrasi satu batang dengan empat cabang RT"><g fill="none" stroke="#eee7dc" stroke-width="2"><path d="M260 332q-8-68 0-145l-5-105m5 110q-55-63-145-83m145 89q55-70 145-98m-145 72q-80-22-171 4m171 24q77-20 170 3"/><path d="M255 145q-22-20-22-44m28 82q22-23 31-49m-129-16q-24-5-36-26m281-31q-6 22-29 35m-157 27q-27-15-32-39m119 43q25-11 34-35m-166 98q-22-9-36-28m264 12q24-13 32-31"/><path d="M246 334q-50 19-88 14m118-14q42 20 88 13M260 191q-23 52-20 141m21-131q20 63 21 132"/></g><g fill="#c99673"><path d="M123 95q-14-18-10-31 17 8 17 24zm55-29q-16-10-17-24 17 4 22 17zm58 10q-15-12-12-25 17 6 18 20zm67 12q14-18 30-16-2 17-20 23zm72-39q17-8 28 1-10 13-26 9zm65 60q15-15 30-10-6 16-23 17zm-263 77q-16-12-15-25 17 5 20 20zm247 9q13-16 27-13-3 16-20 20z"/></g></svg><p class="tree-caption">SATU BATANG, EMPAT DAHAN</p></div>
   </div></section>
-  <section class="section-wrap" aria-labelledby="kabar-preview"><div class="two-col"><div><span class="eyebrow">[ KABAR DUSUN ]</span><h2 class="section-lead" id="kabar-preview">Warga mendapat kabar dari satu ruang informasi yang mudah dibuka.</h2><p>Pengumuman dan catatan kegiatan warga akan dimuat setelah diverifikasi pengurus.</p><a class="pill-link" href="/berita/">Semua kabar <span aria-hidden="true">→</span></a></div><div class="empty-state"><span class="empty-icon" aria-hidden="true">✳</span><h3>Belum ada kabar</h3><p>Kabar kegiatan Dusun Ngalangombo akan tampil di sini setelah diterbitkan.</p></div></div></section>
+  <section class="section-wrap home-news" id="home-news" aria-labelledby="kabar-preview" hidden><div class="two-col"><div><span class="eyebrow">[ KABAR DUSUN ]</span><h2 class="section-lead" id="kabar-preview">Catatan terbaru dari Ngalangombo.</h2><a class="pill-link" href="/berita/">Semua kabar <span aria-hidden="true">→</span></a></div><div class="content-list" id="home-news-list"></div></div></section>
   <MapPanel />
   <section class="section-wrap" aria-labelledby="umkm-home-title"><div class="feature-card"><div class="feature-card-copy"><span class="eyebrow">[ USAHA WARGA ]</span><h2 id="umkm-home-title">Karya dan jasa Ngalangombo</h2><p>Kenali usaha lokal dan hubungi pemiliknya lewat informasi yang sudah disetujui untuk dipublikasikan.</p><a class="pill-link" href="/umkm/">Lihat UMKM <span aria-hidden="true">→</span></a></div><div class="feature-card-art" role="img" aria-label="Ilustrasi suasana alam Ngalangombo"></div></div></section>
   <script>
+    import { firebaseReady } from '../lib/firebase';
+    const newsSection = document.querySelector<HTMLElement>('#home-news');
+    const newsList = document.querySelector<HTMLElement>('#home-news-list');
+    if (firebaseReady && newsSection && newsList) {
+      try {
+        const [{ db }, { collection, getDocs, query, where }] = await Promise.all([import('../lib/firebase-public-db'), import('firebase/firestore/lite')]);
+        if (!db) throw new Error('Firebase belum aktif.');
+        const result = await getDocs(query(collection(db, 'news'), where('status', '==', 'published')));
+        const items = result.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''))).slice(0, 3);
+        if (items.length) {
+          for (const item of items) {
+            const link = document.createElement('a'); link.className = 'content-row'; link.href = `/berita/${String(item.slug || item.id)}/`;
+            const title = document.createElement('strong'); title.textContent = String(item.title || 'Kabar dusun');
+            const category = document.createElement('span'); category.textContent = String(item.category || 'Informasi');
+            link.append(title, category); newsList.append(link);
+          }
+          newsSection.hidden = false;
+        }
+      } catch { /* Kabar tetap kosong jika data publik belum tersedia. */ }
+    }
     const hero = document.querySelector<HTMLElement>('.hero');
     const desktopMotion = window.matchMedia('(min-width: 921px) and (prefers-reduced-motion: no-preference)');
     if (hero && desktopMotion.matches) {

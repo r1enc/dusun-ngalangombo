@@ -22,12 +22,6 @@ export const regions = [
   { code: 'RT 04', color: '#dca08c', short: '04' },
 ];
 
-// Example markers make the map interactions reviewable; replace with confirmed places.
-export const places = [
-  { name: 'Contoh tempat RT 01', category: 'Data contoh', rt: 'RT 01', x: 32, y: 42, icon: '⌂' },
-  { name: 'Contoh tempat RT 02', category: 'Data contoh', rt: 'RT 02', x: 37, y: 66, icon: '⌂' },
-  { name: 'Contoh tempat RT 03', category: 'Data contoh', rt: 'RT 03', x: 49, y: 58, icon: '◉' },
-  { name: 'Contoh tempat RT 04', category: 'Data contoh', rt: 'RT 04', x: 64, y: 30, icon: '⌂' },
-];
+export const places: Array<{ name: string; category: string; rt: string; x: number; y: number; icon: string }> = [];
 export const news: Array<{ slug: string; title: string; category: string; date: string; summary: string; body: string }> = [];
 export const umkm: Array<{ slug: string; name: string; category: string; summary: string; description: string; area: string }> = [];

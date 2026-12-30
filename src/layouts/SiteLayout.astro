@@ -13,9 +13,6 @@ const { title, description, image = '/images/og-ngalangombo.svg', noindex = fals
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id';
 const canonical = new URL(Astro.url.pathname, siteUrl).toString();
 const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : Astro.url.pathname.startsWith(href);
-const mobilePrimary = navigation.slice(0, 4);
-const mobileSecondary = navigation.slice(4);
-const mobileMoreActive = [...mobileSecondary.map((item) => item.href), '/kontak/'].some(isActive);
 ---
 <!doctype html>
 <html lang="id">
@@ -29,7 +26,7 @@ const mobileMoreActive = [...mobileSecondary.map((item) => item.href), '/kontak/
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="Ngalangombo" />
@@ -48,18 +45,15 @@ const mobileMoreActive = [...mobileSecondary.map((item) => item.href), '/kontak/
       <nav class="desktop-nav" aria-label="Navigasi utama">
         {navigation.map((item) => <a href={item.href} class:list={{ active: isActive(item.href) }}>{item.label}</a>)}
       </nav>
-      <div class="header-actions">
+      <nav class="header-actions" aria-label="Tautan pengurus">
         <a class="header-contact" href="/kontak/" class:list={{ active: isActive('/kontak/') }} aria-current={isActive('/kontak/') ? 'page' : undefined}>Kontak</a>
         <a class="header-admin" href="/admin/login/">Admin</a>
-      </div>
+      </nav>
+      <button id="mobile-more-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-more">Menu</button>
     </header>
-    <nav class="mobile-menu" id="mobile-menu" aria-label="Navigasi utama pada ponsel">
-      {mobilePrimary.map((item) => <a href={item.href} class:list={{ active: isActive(item.href) }} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}
-      <button id="mobile-more-toggle" type="button" aria-expanded="false" aria-controls="mobile-more" class:list={{ active: mobileMoreActive }}>Menu</button>
-    </nav>
     <nav class="mobile-more" id="mobile-more" aria-label="Menu lainnya" hidden>
-      {mobileSecondary.map((item) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}
-      <a href="/kontak/" aria-current={isActive('/kontak/') ? 'page' : undefined}>Kontak</a><a href="/admin/login/">Admin</a>
+      {navigation.map((item) => <a href={item.href} class:list={{ active: isActive(item.href) }} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}
+      <a href="/kontak/" class:list={{ active: isActive('/kontak/') }} aria-current={isActive('/kontak/') ? 'page' : undefined}>Kontak</a><a href="/admin/login/">Admin</a>
     </nav>
     <main id="isi"><slot /></main>
     <footer class="site-footer">
