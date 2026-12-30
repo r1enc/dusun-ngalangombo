@@ -42,12 +42,16 @@ const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : A
       <nav class="desktop-nav" aria-label="Navigasi utama">
         {navigation.map((item) => <a href={item.href} class:list={{ active: isActive(item.href) }}>{item.label}</a>)}
       </nav>
-      <a class="header-contact" href="/kontak/">Kontak</a>
+      <div class="header-actions">
+        <a class="header-contact" href="/kontak/">Kontak</a>
+        <a class="header-admin" href="/admin/login/">Admin</a>
+      </div>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu">☰</button>
     </header>
     <nav class="mobile-menu" id="mobile-menu" aria-label="Navigasi ponsel" hidden>
       {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
       <a href="/kontak/">Kontak</a>
+      <a href="/admin/login/">Admin</a>
     </nav>
     <main id="isi"><slot /></main>
     <footer class="site-footer">
