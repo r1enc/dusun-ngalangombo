@@ -1,0 +1,10 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import MapPanel from '../components/MapPanel.astro';
+---
+<SiteLayout title="Kontak dan Lokasi Dusun Ngalangombo" description="Informasi alamat dan peta lokasi Dusun Ngalangombo.">
+  <header class="page-hero"><span class="eyebrow">[ KONTAK ]</span><h1>Mampir ke Ngalangombo</h1><p>Untuk kunjungan, informasi dusun, atau pertanyaan, gunakan kontak publik yang akan dicantumkan di halaman ini.</p></header>
+  <section class="page-content contact-grid"><div class="contact-panel"><span class="eyebrow">[ HUBUNGI ADMIN ]</span><h2>Kontak dusun</h2><p>Nomor WhatsApp admin belum diisi. Kontak akan ditampilkan setelah diverifikasi pengurus.</p></div><div class="contact-panel"><span class="eyebrow">[ LOKASI ]</span><h2>Alamat dusun</h2><p>[Kalurahan/Desa], [Kapanewon/Kecamatan], [Kabupaten], [Provinsi]</p></div></section>
+  <MapPanel heading={false} />
+  <section class="page-content"><div class="contact-panel"><span class="eyebrow">[ DARURAT ]</span><h2>Nomor darurat</h2><p>Daftar nomor darurat akan dimuat setelah sumber dan relevansinya untuk wilayah dikonfirmasi.</p></div></section>
+</SiteLayout>

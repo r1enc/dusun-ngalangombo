@@ -1,0 +1,9 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import MapPanel from '../components/MapPanel.astro';
+---
+<SiteLayout title="Data Wilayah Ngalangombo | Informasi RT" description="Lihat informasi wilayah dan pembagian RT Dusun Ngalangombo dalam data agregat.">
+  <header class="page-hero"><span class="eyebrow">[ DATA PENDUDUK ]</span><h1>Ngalangombo dalam angka</h1><p>Hanya angka agregat. Situs ini tidak menampilkan nama, NIK, atau data pribadi warga.</p></header>
+  <section class="page-content"><div class="empty-state"><span class="empty-icon" aria-hidden="true">✳</span><h2>Data penduduk belum diisi</h2><p>Jumlah warga per RT akan tampil setelah dicatat dan disetujui pengurus dusun.</p></div></section>
+  <section class="page-content"><span class="eyebrow">[ PETA WILAYAH RT ]</span><h2>Di mana tiap RT</h2><p>Pilih wilayah RT pada peta untuk menyorot wilayahnya.</p></section><MapPanel heading={false} />
+</SiteLayout>

@@ -1,0 +1,46 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+---
+<SiteLayout title="Kabar Ngalangombo | Kegiatan dan Pengumuman Warga" description="Baca kabar, pengumuman, dan catatan kegiatan Dusun Ngalangombo.">
+  <header class="page-hero"><span class="eyebrow">[ KABAR DUSUN ]</span><h1>Kabar dari dusun</h1><p>Catatan kegiatan dan pengumuman warga Ngalangombo.</p></header>
+  <section class="page-content"><form class="news-search" id="news-search"><label class="sr-only" for="news-query">Cari kabar</label><input id="news-query" type="search" placeholder="Cari kabar dusun" /><button type="submit">Cari</button></form><div class="filter-row" id="news-categories" aria-label="Kategori kabar"><button class="filter-chip active" type="button" data-category="all">Semua</button></div><div class="card-grid" id="news-grid"></div><div class="empty-state" id="news-empty"><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada kabar</h2><p>Pengumuman dan cerita kegiatan akan tampil setelah diterbitkan pengurus.</p></div></section>
+  <script>
+    import { firebaseReady } from '../../lib/firebase';
+    import { optimizedImageUrl } from '../../lib/imagekit-url';
+    const grid = document.querySelector<HTMLElement>('#news-grid');
+    const empty = document.querySelector<HTMLElement>('#news-empty');
+    const categories = document.querySelector<HTMLElement>('#news-categories');
+    const search = document.querySelector<HTMLFormElement>('#news-search');
+    let selectedCategory = 'all'; let searchText = '';
+    if (firebaseReady && grid && empty && categories && search) {
+      try {
+        const [{ db }, { collection, getDocs, query, where }] = await Promise.all([import('../../lib/firebase-public-db'), import('firebase/firestore/lite')]);
+        if (!db) throw new Error('Firebase belum aktif.');
+        const results = await getDocs(query(collection(db, 'news'), where('status', '==', 'published')));
+        const items = results.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => Number(b.publishedAt?.seconds ?? 0) - Number(a.publishedAt?.seconds ?? 0));
+        const categoryNames = [...new Set(items.map((item) => String(item.category || 'Informasi')))];
+        for (const name of categoryNames) { const button = document.createElement('button'); button.type = 'button'; button.className = 'filter-chip'; button.dataset.category = name; button.textContent = name; categories.append(button); }
+        const render = () => {
+          grid.replaceChildren();
+          const filtered = items.filter((item) => (selectedCategory === 'all' || item.category === selectedCategory) && `${item.title || ''} ${item.summary || ''}`.toLowerCase().includes(searchText));
+          empty.hidden = filtered.length > 0;
+          if (!items.length) { empty.querySelector('p')!.textContent = 'Pengumuman dan cerita kegiatan akan tampil setelah diterbitkan pengurus.'; return; }
+          if (!filtered.length) { empty.querySelector('h2')!.textContent = 'Kabar tidak ditemukan'; empty.querySelector('p')!.textContent = 'Coba kata kunci atau kategori lain.'; return; }
+          for (const item of filtered) {
+            const card = document.createElement('article'); card.className = 'content-card';
+            const image = document.createElement('div'); image.className = 'card-art'; if (item.image?.url) { const photo = document.createElement('img'); photo.src = optimizedImageUrl(item.image.url, 720); photo.alt = item.image.alt || item.title || 'Foto kegiatan dusun'; photo.loading = 'lazy'; image.append(photo); }
+            const body = document.createElement('div'); body.className = 'card-body';
+            const meta = document.createElement('span'); meta.className = 'eyebrow'; meta.textContent = `${item.category || 'Informasi'} · ${item.publishedAt?.toDate ? item.publishedAt.toDate().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : ''}`;
+            const heading = document.createElement('h2'); heading.textContent = item.title || 'Kabar dusun';
+            const summary = document.createElement('p'); summary.textContent = item.summary || item.body || '';
+            body.append(meta, heading, summary); card.append(image, body); grid.append(card);
+          }
+        };
+        categories.addEventListener('click', (event) => { const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-category]'); if (!button) return; selectedCategory = button.dataset.category || 'all'; categories.querySelectorAll('.filter-chip').forEach((chip) => chip.classList.toggle('active', chip === button)); render(); });
+        search.addEventListener('submit', (event) => { event.preventDefault(); searchText = String(new FormData(search).get('query') || '').toLowerCase().trim(); render(); });
+        const queryInput = search.querySelector<HTMLInputElement>('input'); if (queryInput) queryInput.name = 'query';
+        render();
+      } catch { empty.querySelector('p')!.textContent = 'Kabar belum dapat dimuat. Silakan coba lagi nanti.'; }
+    }
+  </script>
+</SiteLayout>

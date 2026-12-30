@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import { navigation, site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+}
+
+const { title, description, image = '/images/og-ngalangombo.svg', noindex = false } = Astro.props;
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id';
+const canonical = new URL(Astro.url.pathname, siteUrl).toString();
+const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : Astro.url.pathname.startsWith(href);
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3eee5" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Ngalangombo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, siteUrl).toString()} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#isi">Lewati ke konten</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Ngalangombo, beranda">ngalangombo<span class="brand-mark"></span></a>
+      <nav class="desktop-nav" aria-label="Navigasi utama">
+        {navigation.map((item) => <a href={item.href} class:list={{ active: isActive(item.href) }}>{item.label}</a>)}
+      </nav>
+      <a class="header-contact" href="/kontak/">Kontak</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu">☰</button>
+    </header>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Navigasi ponsel" hidden>
+      {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+      <a href="/kontak/">Kontak</a>
+    </nav>
+    <main id="isi"><slot /></main>
+    <footer class="site-footer">
+      <div class="footer-main">
+        <div><a class="brand footer-brand" href="/">ngalangombo<span class="brand-mark"></span></a><p>Ruang informasi dan cerita warga Dusun Ngalangombo.</p></div>
+        <div class="footer-address"><span class="eyebrow">ALAMAT</span><p>{site.address}</p></div>
+        <a class="footer-link" href="/kontak/">Hubungi dusun <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="footer-bottom"><span>© {new Date().getFullYear()} Dusun Ngalangombo</span><span>Informasi untuk warga dan pengunjung</span></div>
+    </footer>
+    <script>
+      const menuButton = document.querySelector<HTMLButtonElement>('.menu-toggle');
+      const menu = document.querySelector<HTMLElement>('#mobile-menu');
+      menuButton?.addEventListener('click', () => {
+        const expanded = menuButton.getAttribute('aria-expanded') === 'true';
+        menuButton.setAttribute('aria-expanded', String(!expanded));
+        menuButton.setAttribute('aria-label', expanded ? 'Buka menu' : 'Tutup menu');
+        if (menu) menu.hidden = expanded;
+      });
+    </script>
+  </body>
+</html>

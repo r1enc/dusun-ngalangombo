@@ -1,0 +1,180 @@
+---
+import { places, regions } from '../data/site';
+interface Props { compact?: boolean; heading?: boolean }
+const { compact = false, heading = true } = Astro.props;
+---
+<section class:list={['map-section', { 'map-section-compact': compact }]} aria-labelledby={heading ? 'map-title' : undefined} aria-label={!heading ? 'Peta wilayah Dusun Ngalangombo' : undefined}>
+  {heading && <div class="map-intro">
+    <span class="eyebrow">LOKASI DUSUN</span>
+    <h2 id="map-title">Dusun Ngalangombo,<br /><em>[Wilayah administratif]</em></h2>
+    <p>Pilih wilayah RT atau ketuk penanda untuk melihat tempat.</p>
+    <a class="text-link" href="/profil/">Kenali dusun <span aria-hidden="true">→</span></a>
+  </div>}
+  <div class="map-column">
+    <div class="map-filters" role="group" aria-label="Pilih wilayah RT">
+      <button class="map-filter is-active" type="button" data-rt="all" aria-pressed="true">Semua RT</button>
+      {regions.map((region) => <button class="map-filter" type="button" data-rt={region.code} aria-pressed="false"><i style={`--rt-color:${region.color}`}></i>{region.code}</button>)}
+    </div>
+    <div class="map-frame">
+      <div class="map-visual" role="group" aria-label="Peta ilustrasi Dusun Ngalangombo, pembagian empat RT dan fasilitas umum">
+        <svg class="map-svg" viewBox="0 0 760 410" aria-hidden="true" focusable="false">
+          <rect width="760" height="410" fill="#e6dfd1" />
+          <g class="map-blocks" fill="#c7b99f" opacity=".68">
+            <path d="M52 87l20-7 14 13-3 17-22 1zM112 117l16-9 13 10-2 16-17 4zM64 188l15-4 8 12-8 13-17-5zM166 101l18-5 14 10-7 15-21 1zM225 283l18-7 12 12-4 15-24 1zM279 101l17-4 12 12-5 14-18 2zM523 90l17-6 13 11-5 15-21 1zM625 116l21-8 14 14-4 17-23 1zM571 279l17-5 13 11-5 17-18 1zM677 243l14-5 11 11-4 13-18 3zM454 322l16-8 12 11-5 15-18 2zM348 87l14-6 13 9-4 14-16 3z" />
+          </g>
+          <g class="map-roads" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M25 127C130 149 190 115 275 132s157 6 250-17 144-6 212-31" stroke="#b9b09f" stroke-width="12" />
+            <path d="M25 127C130 149 190 115 275 132s157 6 250-17 144-6 212-31" stroke="#fbf7ee" stroke-width="8" />
+            <path d="M133 28c12 55 31 91 73 133s55 76 50 219M421 26c-8 47-19 95-45 132s-35 91-27 223M605 45c-41 52-48 94-35 139s32 90 19 183" stroke="#bab09e" stroke-width="9" />
+            <path d="M133 28c12 55 31 91 73 133s55 76 50 219M421 26c-8 47-19 95-45 132s-35 91-27 223M605 45c-41 52-48 94-35 139s32 90 19 183" stroke="#fffaf0" stroke-width="5" />
+          </g>
+          <path d="M13 245c95-38 162-27 238 6s154 35 248-8 160-33 249-8" fill="none" stroke="#95b2b8" stroke-width="5" opacity=".9" />
+          <g class="map-areas">
+            <path class="map-area" data-rt="RT 01" d="M48 83Q75 43 166 55l112 29 43 84-44 69-93 9-77-35-49-55z" fill="#b8cad5" />
+            <path class="map-area" data-rt="RT 02" d="M163 246l65-27 81 12 58 44-17 99q-8 26-41 20l-101-17q-38-8-50-45z" fill="#d8b9c0" />
+            <path class="map-area" data-rt="RT 03" d="M311 168l107-26 98 22 45 72-45 68-120 4-49-33-58-44z" fill="#ead9a7" />
+            <path class="map-area" data-rt="RT 04" d="M312 85q75 12 133-4l155-31q70-14 112 5l18 22-8 76q-28 36-85 29l-119-8-48 14-52-47-75 27-43-2 19-37z" fill="#dda895" />
+          </g>
+          <g class="map-road-front" fill="none" stroke="#fffaf1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M29 128c113 19 186-20 280-1s158 8 248-15 150-8 188-24" />
+            <path d="M210 62q-8 81 43 123t28 190M448 58q-1 76-49 115t-13 187M624 73q-63 40-47 105t26 138" />
+          </g>
+          <path class="map-outline" d="M49 82Q69 45 166 55l116 29q66-2 136-10l184-25q67-12 111 7l18 26-8 75q-2 32-38 35l-72 1q-34 1-47 31l-28 46 1 57q-3 48-48 52l-110 7q-42 2-73-12l-93-8q-39-8-51-44l-25-71-54-39q-36-27-43-66z" fill="none" stroke="#231e18" stroke-width="4" stroke-linejoin="round" />
+          <g class="map-borders" fill="none" stroke="#2e2923" stroke-width="2" stroke-dasharray="6 5">
+            <path d="M280 84l28 84-43 70 32 34 58 43-17 99M308 168l114-26 95 22 45 72M355 272l162-2 45-34" />
+          </g>
+          <g class="map-labels" fill="#251f19" text-anchor="middle">
+            <text x="177" y="154">RT 01</text><text x="234" y="315">RT 02</text><text x="410" y="245">RT 03</text><text x="601" y="122">RT 04</text>
+          </g>
+          <path d="M0 245c95-38 162-27 238 6s154 35 248-8 160-33 249-8" fill="none" stroke="#95b2b8" stroke-width="5" opacity=".9" />
+        </svg>
+        <span class="north-mark" aria-hidden="true">↑<small>U</small></span>
+        {places.map((place) => <button class="map-marker" style={`--marker-x:${place.x}%;--marker-y:${place.y}%`} data-map-x={place.x * 7.6} data-map-y={place.y * 4.1} type="button" data-place={place.name} data-category={place.category} data-region={place.rt} aria-label={`${place.name}, ${place.category}, ${place.rt}`}>{place.icon}</button>)}
+        <div class="map-popup" hidden aria-live="polite"><button class="popup-close" type="button" aria-label="Tutup informasi tempat">×</button><span class="popup-category"></span><strong class="popup-title"></strong><span class="popup-region"></span></div>
+        <div class="map-controls" aria-label="Kontrol peta"><button type="button" data-zoom="out" aria-label="Perkecil peta">−</button><button type="button" data-zoom="in" aria-label="Perbesar peta">+</button><button type="button" data-fullscreen aria-label="Tampilkan peta layar penuh">⛶</button></div>
+      </div>
+    </div>
+    <div class="map-legend" aria-label="Arti garis di peta"><span><i class="legend-boundary"></i>Batas dusun</span><span><i class="legend-rt"></i>Batas RT</span><span><i class="legend-road"></i>Jalan</span><span><i class="legend-river"></i>Sungai</span></div>
+    <p class="map-help">Ketuk ikon untuk melihat keterangan tempatnya, atau pilih RT untuk mendekat ke wilayahnya.</p>
+    <ul class="sr-only">{places.map((place) => <li>{place.name}, {place.category}, {place.rt}</li>)}</ul>
+  </div>
+</section>
+<script>
+  import { appCheckReady, firebaseReady } from '../lib/firebase';
+  const mapSections = document.querySelectorAll<HTMLElement>('.map-section');
+  mapSections.forEach(async (section) => {
+    const filters = section.querySelectorAll<HTMLButtonElement>('.map-filter');
+    const areas = section.querySelectorAll<SVGPathElement>('.map-area');
+    const visual = section.querySelector<HTMLElement>('.map-visual');
+    const popup = section.querySelector<HTMLElement>('.map-popup');
+    if (firebaseReady && visual) {
+      try {
+        await appCheckReady;
+        const [{ db }, { collection, getDocs, query, where }] = await Promise.all([import('../lib/firebase-public-db'), import('firebase/firestore/lite')]);
+        if (!db) throw new Error('Firebase belum aktif.');
+        const entries = await getDocs(query(collection(db, 'mapPlaces'), where('status', '==', 'published')));
+        entries.forEach((entry) => {
+          const place = entry.data();
+          if (!Number.isFinite(place.xPct) || !Number.isFinite(place.yPct)) return;
+          const marker = document.createElement('button');
+          marker.type = 'button'; marker.className = 'map-marker';
+          marker.dataset.mapX = String(place.xPct * 7.6); marker.dataset.mapY = String(place.yPct * 4.1);
+          marker.style.setProperty('--marker-x', `${place.xPct}%`); marker.style.setProperty('--marker-y', `${place.yPct}%`);
+          marker.dataset.place = String(place.title || place.name || 'Tempat'); marker.dataset.category = String(place.category || 'Fasilitas'); marker.dataset.region = String(place.regionCode || '');
+          marker.setAttribute('aria-label', `${marker.dataset.place}, ${marker.dataset.category}, ${marker.dataset.region}`); marker.textContent = place.icon || '⌂';
+          visual.append(marker);
+        });
+      } catch { /* The static map and its controls remain usable when Firestore is unavailable. */ }
+    }
+    const markers = section.querySelectorAll<HTMLButtonElement>('.map-marker');
+    let zoom = 1;
+    let selectedView = [0, 0, 760, 410];
+    let currentBox = [0, 0, 760, 410];
+    let dragState: { x: number; y: number; box: number[] } | null = null;
+    const svg = section.querySelector<SVGSVGElement>('.map-svg');
+    const views: Record<string, number[]> = {
+      all: [0, 0, 760, 410],
+      'RT 01': [0, 15, 390, 300],
+      'RT 02': [105, 145, 385, 250],
+      'RT 03': [280, 95, 365, 285],
+      'RT 04': [315, 0, 445, 275],
+    };
+    const applyView = () => {
+      if (!svg) return;
+      const [x, y, width, height] = selectedView;
+      const scaledWidth = width / zoom;
+      const scaledHeight = height / zoom;
+      const left = x + (width - scaledWidth) / 2;
+      const top = y + (height - scaledHeight) / 2;
+      svg.setAttribute('viewBox', `${left} ${top} ${scaledWidth} ${scaledHeight}`);
+      currentBox = [left, top, scaledWidth, scaledHeight];
+      section.querySelectorAll<HTMLElement>('.map-marker').forEach((marker) => {
+        const mapX = Number(marker.dataset.mapX ?? (parseFloat(marker.style.getPropertyValue('--marker-x')) * 7.6));
+        const mapY = Number(marker.dataset.mapY ?? (parseFloat(marker.style.getPropertyValue('--marker-y')) * 4.1));
+        marker.style.setProperty('--marker-x', `${(mapX - left) / scaledWidth * 100}%`);
+        marker.style.setProperty('--marker-y', `${(mapY - top) / scaledHeight * 100}%`);
+      });
+    };
+    const panTo = (left: number, top: number) => {
+      if (!svg) return;
+      const [, , width, height] = currentBox;
+      const nextLeft = Math.max(0, Math.min(760 - width, left));
+      const nextTop = Math.max(0, Math.min(410 - height, top));
+      currentBox = [nextLeft, nextTop, width, height];
+      svg.setAttribute('viewBox', currentBox.join(' '));
+      section.querySelectorAll<HTMLElement>('.map-marker').forEach((marker) => {
+        const mapX = Number(marker.dataset.mapX ?? (parseFloat(marker.style.getPropertyValue('--marker-x')) * 7.6));
+        const mapY = Number(marker.dataset.mapY ?? (parseFloat(marker.style.getPropertyValue('--marker-y')) * 4.1));
+        marker.style.setProperty('--marker-x', `${(mapX - nextLeft) / width * 100}%`);
+        marker.style.setProperty('--marker-y', `${(mapY - nextTop) / height * 100}%`);
+      });
+    };
+    visual?.addEventListener('pointerdown', (event) => {
+      if ((event.target as HTMLElement).closest('button')) return;
+      dragState = { x: event.clientX, y: event.clientY, box: [...currentBox] };
+      visual.classList.add('is-dragging');
+      visual.setPointerCapture(event.pointerId);
+    });
+    visual?.addEventListener('pointermove', (event) => {
+      if (!dragState || !visual) return;
+      const scaleX = dragState.box[2] / visual.clientWidth;
+      const scaleY = dragState.box[3] / visual.clientHeight;
+      panTo(dragState.box[0] - (event.clientX - dragState.x) * scaleX, dragState.box[1] - (event.clientY - dragState.y) * scaleY);
+    });
+    const stopPan = () => { dragState = null; visual?.classList.remove('is-dragging'); };
+    visual?.addEventListener('pointerup', stopPan);
+    visual?.addEventListener('pointercancel', stopPan);
+    filters.forEach((filter) => filter.addEventListener('click', () => {
+      const selected = filter.dataset.rt ?? 'all';
+      filters.forEach((item) => {
+        const active = item === filter;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      areas.forEach((area) => area.classList.toggle('is-muted', selected !== 'all' && area.dataset.rt !== selected));
+      markers.forEach((marker) => marker.classList.toggle('is-muted', selected !== 'all' && marker.dataset.region !== selected));
+      if (popup) popup.hidden = true;
+      if (visual) visual.dataset.focus = selected;
+      selectedView = views[selected] ?? views.all;
+      zoom = 1;
+      applyView();
+    }));
+    markers.forEach((marker) => marker.addEventListener('click', () => {
+      if (!popup) return;
+      popup.querySelector<HTMLElement>('.popup-title')!.textContent = marker.dataset.place ?? '';
+      popup.querySelector<HTMLElement>('.popup-category')!.textContent = marker.dataset.category ?? '';
+      popup.querySelector<HTMLElement>('.popup-region')!.textContent = marker.dataset.region ?? '';
+      popup.hidden = false;
+      markers.forEach((item) => item.classList.toggle('is-selected', item === marker));
+    }));
+    popup?.querySelector('.popup-close')?.addEventListener('click', () => { popup.hidden = true; });
+    section.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((button) => button.addEventListener('click', () => {
+      zoom = Math.max(.9, Math.min(1.5, zoom + (button.dataset.zoom === 'in' ? .1 : -.1)));
+      applyView();
+    }));
+    section.querySelector<HTMLButtonElement>('[data-fullscreen]')?.addEventListener('click', async () => {
+      if (!visual) return;
+      try { if (document.fullscreenElement === visual) await document.exitFullscreen(); else await visual.requestFullscreen(); } catch { /* Fullscreen is optional; the map still works inline. */ }
+    });
+  });
+</script>

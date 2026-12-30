@@ -1,0 +1,159 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+---
+<SiteLayout title="Panel Pengurus | Ngalangombo" description="Kelola kabar, UMKM, album, dan lokasi Dusun Ngalangombo." noindex={true}>
+  <header class="page-hero"><span class="eyebrow">[ PANEL PENGURUS ]</span><h1>Kelola konten</h1><p>Kelola konten yang akan ditampilkan di situs Ngalangombo.</p></header>
+  <section class="page-content">
+    <div class="admin-toolbar"><p id="admin-status" class="form-message" role="status">Memeriksa sesi pengurus…</p><button id="logout-button" type="button" hidden>Keluar</button></div>
+    <div id="admin-content" hidden>
+      <div class="admin-columns">
+        <form class="admin-card admin-editor" id="content-form">
+          <span class="eyebrow">[ TAMBAH KONTEN ]</span><h2>Konten baru</h2>
+          <label for="content-type">Jenis konten</label><select id="content-type" name="type"><option value="news">Kabar</option><option value="umkm">UMKM</option><option value="galleryAlbums">Album galeri</option><option value="mapPlaces">Tempat di peta</option></select>
+          <label for="content-title">Judul atau nama</label><input id="content-title" name="title" required maxlength="120" />
+          <label for="content-slug">Alamat halaman / slug</label><input id="content-slug" name="slug" required maxlength="100" />
+          <label for="content-category">Kategori atau RT</label><input id="content-category" name="category" maxlength="80" placeholder="Contoh: Lingkungan atau RT 01" />
+          <label for="content-summary">Ringkasan</label><textarea id="content-summary" name="summary" rows="3" maxlength="300"></textarea>
+          <label for="content-body">Keterangan</label><textarea id="content-body" name="body" rows="6"></textarea>
+          <div class="map-coordinates"><div><label for="content-lat">Latitude</label><input id="content-lat" name="lat" inputmode="decimal" /></div><div><label for="content-lng">Longitude</label><input id="content-lng" name="lng" inputmode="decimal" /></div></div>
+          <div class="map-coordinates"><div><label for="content-x">Posisi peta X (%)</label><input id="content-x" name="xPct" inputmode="decimal" /></div><div><label for="content-y">Posisi peta Y (%)</label><input id="content-y" name="yPct" inputmode="decimal" /></div></div>
+          <label for="content-image">Foto (opsional)</label><input id="content-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
+          <label for="content-alt">Teks alternatif foto</label><input id="content-alt" name="alt" maxlength="180" />
+          <label for="content-status">Status</label><select id="content-status" name="status"><option value="draft">Simpan sebagai draft</option><option value="published">Terbitkan</option></select>
+          <button type="submit">Simpan konten</button><p id="save-message" class="form-message" role="status"></p>
+        </form>
+        <div class="admin-card"><span class="eyebrow">[ DAFTAR KONTEN ]</span><h2>Konten tersimpan</h2><div id="content-list" class="admin-list"><p>Memuat konten…</p></div></div>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { onAuthStateChanged, signOut } from 'firebase/auth';
+    import { addDoc, collection, getDocs, orderBy, query, serverTimestamp, updateDoc, doc } from 'firebase/firestore';
+    import { httpsCallable } from 'firebase/functions';
+    import { appCheckReady, firebaseReady } from '../../lib/firebase';
+    import { auth } from '../../lib/firebase-auth';
+    import { db } from '../../lib/firebase-db';
+    import { functions } from '../../lib/firebase-functions';
+
+    const status = document.querySelector<HTMLElement>('#admin-status');
+    const dashboard = document.querySelector<HTMLElement>('#admin-content');
+    const logout = document.querySelector<HTMLButtonElement>('#logout-button');
+    const form = document.querySelector<HTMLFormElement>('#content-form');
+    const saveMessage = document.querySelector<HTMLElement>('#save-message');
+    const list = document.querySelector<HTMLElement>('#content-list');
+    const collectionNames = ['news', 'umkm', 'galleryAlbums', 'mapPlaces'];
+    let currentUser: import('firebase/auth').User | null = null;
+
+    const escapeText = (value: unknown) => String(value ?? '');
+    const renderItems = async () => {
+      if (!db || !list) return;
+      list.replaceChildren();
+      let total = 0;
+      for (const name of collectionNames) {
+        const snapshot = await getDocs(query(collection(db, name), orderBy('updatedAt', 'desc')));
+        snapshot.forEach((record) => {
+          total += 1;
+          const data = record.data();
+          const row = document.createElement('article');
+          row.className = 'admin-list-row';
+          const info = document.createElement('div');
+          const heading = document.createElement('strong');
+          heading.textContent = escapeText(data.title || data.name || data.slug || 'Konten');
+          const meta = document.createElement('span');
+          meta.textContent = `${name} · ${data.status || 'draft'}`;
+          info.append(heading, meta);
+          row.append(info);
+          if (data.status !== 'archived') {
+            const archive = document.createElement('button');
+            archive.type = 'button'; archive.textContent = 'Arsipkan';
+            archive.addEventListener('click', async () => {
+              if (!currentUser || !confirm('Arsipkan konten ini? Konten tidak akan tampil di halaman publik.')) return;
+              await updateDoc(doc(db, name, record.id), { status: 'archived', updatedAt: serverTimestamp(), updatedBy: currentUser.uid });
+              await renderItems();
+            });
+            row.append(archive);
+          }
+          list.append(row);
+        });
+      }
+      if (!total) list.textContent = 'Belum ada konten. Tambahkan kabar, UMKM, album, atau tempat peta melalui formulir.';
+    };
+
+    if (!firebaseReady) {
+      if (status) status.textContent = 'Konfigurasi Firebase belum dipasang. Isi variabel environment sebelum memakai panel pengurus.';
+    } else if (auth) {
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        if (!user) { window.location.replace('/admin/login/'); return; }
+        const token = await user.getIdTokenResult();
+        if (token.claims.admin !== true) { await signOut(auth); window.location.replace('/admin/login/'); return; }
+        if (status) status.textContent = `Masuk sebagai ${user.email ?? 'pengurus'}.`;
+        if (dashboard) dashboard.hidden = false;
+        if (logout) logout.hidden = false;
+        await renderItems();
+      });
+    }
+
+    logout?.addEventListener('click', async () => { if (auth) { await signOut(auth); window.location.replace('/admin/login/'); } });
+    const titleField = document.querySelector<HTMLInputElement>('#content-title');
+    const slugField = document.querySelector<HTMLInputElement>('#content-slug');
+    titleField?.addEventListener('input', () => {
+      if (!slugField || slugField.dataset.edited === 'true') return;
+      slugField.value = titleField.value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    });
+    slugField?.addEventListener('input', () => { if (slugField) slugField.dataset.edited = 'true'; });
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!db || !currentUser || !saveMessage) return;
+      const values = new FormData(form);
+      const type = String(values.get('type'));
+      const title = String(values.get('title') ?? '').trim();
+      const slug = String(values.get('slug') ?? '').trim().toLowerCase();
+      const statusValue = String(values.get('status'));
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) { saveMessage.textContent = 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.'; return; }
+      saveMessage.textContent = 'Menyimpan konten…';
+      const payload: Record<string, unknown> = {
+        title, name: title, slug,
+        category: String(values.get('category') ?? '').trim(),
+        summary: String(values.get('summary') ?? '').trim(),
+        body: String(values.get('body') ?? '').trim(),
+        status: statusValue,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+        createdBy: currentUser.uid, updatedBy: currentUser.uid,
+      };
+      if (statusValue === 'published') payload.publishedAt = serverTimestamp();
+      if (type === 'mapPlaces') {
+        const lat = Number(values.get('lat')); const lng = Number(values.get('lng'));
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) { saveMessage.textContent = 'Tempat peta perlu latitude dan longitude yang valid.'; return; }
+        const xPct = Number(values.get('xPct')); const yPct = Number(values.get('yPct'));
+        if (!Number.isFinite(xPct) || !Number.isFinite(yPct) || xPct < 0 || xPct > 100 || yPct < 0 || yPct > 100) { saveMessage.textContent = 'Isi posisi X dan Y pada peta dari 0 sampai 100.'; return; }
+        payload.lat = lat; payload.lng = lng; payload.xPct = xPct; payload.yPct = yPct; payload.regionCode = String(values.get('category') ?? '').trim();
+      }
+      const file = values.get('image');
+      if (file instanceof File && file.size > 0) {
+        if (!functions) { saveMessage.textContent = 'Firebase Functions belum dikonfigurasi.'; return; }
+        if (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type) || file.size > 8 * 1024 * 1024) { saveMessage.textContent = 'Pilih foto JPG, PNG, WebP, atau AVIF maksimal 8 MB.'; return; }
+        if (!String(values.get('alt') ?? '').trim()) { saveMessage.textContent = 'Tambahkan teks alternatif untuk foto sebelum mengunggah.'; return; }
+        try {
+          await appCheckReady;
+          const authData = await httpsCallable(functions, 'getImageKitUploadAuth')({});
+          const signed = authData.data as { token: string; expire: number; signature: string };
+          const upload = new FormData();
+          upload.append('file', file); upload.append('fileName', `${slug}-${file.name}`); upload.append('publicKey', import.meta.env.PUBLIC_IMAGEKIT_PUBLIC_KEY ?? '');
+          upload.append('signature', signed.signature); upload.append('token', signed.token); upload.append('expire', String(signed.expire)); upload.append('folder', `ngalangombo/${type}`); upload.append('useUniqueFileName', 'true');
+          const response = await fetch('https://upload.imagekit.io/api/v1/files/upload', { method: 'POST', body: upload });
+          if (!response.ok) throw new Error('Upload foto gagal.');
+          const asset = await response.json();
+          payload.image = { fileId: asset.fileId, url: asset.url, width: asset.width, height: asset.height, alt: String(values.get('alt') ?? '').trim() };
+        } catch { saveMessage.textContent = 'Foto belum berhasil diunggah. Periksa koneksi dan konfigurasi ImageKit, lalu coba lagi.'; return; }
+      }
+      try {
+        await addDoc(collection(db, type), payload);
+        saveMessage.textContent = 'Konten tersimpan di Firestore. Daftar berita, UMKM, dan titik peta membaca data saat halaman dibuka kembali. Route detail SEO belum dibuat otomatis.';
+        form.reset(); if (slugField) delete slugField.dataset.edited;
+        await renderItems();
+      } catch { saveMessage.textContent = 'Konten gagal disimpan. Periksa akses akun dan koneksi, lalu coba lagi.'; }
+    });
+  </script>
+</SiteLayout>
