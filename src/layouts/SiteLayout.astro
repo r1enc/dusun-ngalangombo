@@ -13,6 +13,9 @@ const { title, description, image = '/images/og-ngalangombo.svg', noindex = fals
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id';
 const canonical = new URL(Astro.url.pathname, siteUrl).toString();
 const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : Astro.url.pathname.startsWith(href);
+const mobilePrimary = navigation.slice(0, 4);
+const mobileSecondary = navigation.slice(4);
+const mobileMoreActive = [...mobileSecondary.map((item) => item.href), '/kontak/'].some(isActive);
 ---
 <!doctype html>
 <html lang="id">
@@ -50,10 +53,13 @@ const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : A
         <a class="header-admin" href="/admin/login/">Admin</a>
       </div>
     </header>
-    <nav class="mobile-menu" id="mobile-menu" aria-label="Navigasi ponsel">
-      {navigation.map((item) => <a href={item.href} class:list={{ active: isActive(item.href) }} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}
-      <a href="/kontak/" class:list={{ active: isActive('/kontak/') }} aria-current={isActive('/kontak/') ? 'page' : undefined}>Kontak</a>
-      <a href="/admin/login/">Admin</a>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Navigasi utama pada ponsel">
+      {mobilePrimary.map((item) => <a href={item.href} class:list={{ active: isActive(item.href) }} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}
+      <button id="mobile-more-toggle" type="button" aria-expanded="false" aria-controls="mobile-more" class:list={{ active: mobileMoreActive }}>Menu</button>
+    </nav>
+    <nav class="mobile-more" id="mobile-more" aria-label="Menu lainnya" hidden>
+      {mobileSecondary.map((item) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}
+      <a href="/kontak/" aria-current={isActive('/kontak/') ? 'page' : undefined}>Kontak</a><a href="/admin/login/">Admin</a>
     </nav>
     <main id="isi"><slot /></main>
     <footer class="site-footer">
@@ -64,5 +70,18 @@ const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : A
       </div>
       <div class="footer-bottom"><span>© {new Date().getFullYear()} Dusun Ngalangombo</span><span>Informasi untuk warga dan pengunjung</span></div>
     </footer>
+    <script>
+      const moreToggle = document.querySelector<HTMLButtonElement>('#mobile-more-toggle');
+      const moreMenu = document.querySelector<HTMLElement>('#mobile-more');
+      moreToggle?.addEventListener('click', () => {
+        const expanded = moreToggle.getAttribute('aria-expanded') === 'true';
+        moreToggle.setAttribute('aria-expanded', String(!expanded));
+        if (moreMenu) moreMenu.hidden = expanded;
+      });
+      moreMenu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+        moreMenu.hidden = true;
+        moreToggle?.setAttribute('aria-expanded', 'false');
+      }));
+    </script>
   </body>
 </html>

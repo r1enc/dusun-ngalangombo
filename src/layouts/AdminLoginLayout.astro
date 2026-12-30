@@ -15,9 +15,5 @@ const { title } = Astro.props;
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
     <title>{title} | Ngalangombo</title>
   </head>
-  <body class="admin-login-page">
-    <a class="login-back" href="/" aria-label="Kembali ke situs Ngalangombo">← <span>Ngalangombo</span></a>
-    <main class="login-main"><slot /></main>
-    <p class="login-footnote">Panel pengelolaan informasi dusun</p>
-  </body>
+  <body class="admin-login-page"><main class="login-main"><slot /></main></body>
 </html>

@@ -3,15 +3,17 @@ import AdminLoginLayout from '../../layouts/AdminLoginLayout.astro';
 ---
 <AdminLoginLayout title="Masuk pengurus">
   <section class="login-card" aria-labelledby="login-title">
-    <span class="eyebrow">AREA PENGURUS</span>
-    <h1 id="login-title">Selamat datang.</h1>
-    <p class="login-description">Masuk untuk mengelola informasi Ngalangombo.</p>
+    <span class="login-brand-mark" aria-hidden="true">N</span>
+    <h1 id="login-title">Panel Pengelola Ngalangombo</h1>
+    <p class="login-description">Kelola kabar, usaha, dan informasi warga dusun.</p>
     <form id="login-form">
-      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required />
-      <label for="password">Kata sandi</label><input id="password" name="password" type="password" autocomplete="current-password" required />
-      <button type="submit">Masuk ke dasbor <span aria-hidden="true">→</span></button>
-      <p class="form-message" id="login-message" role="status" aria-live="polite">Siapkan akun pengurus untuk masuk.</p>
+      <label for="email">EMAIL PENGURUS</label><input id="email" name="email" type="email" autocomplete="username" placeholder="nama@email.com" required />
+      <label for="password">KATA SANDI</label><div class="login-password"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required /><button id="password-toggle" type="button" aria-pressed="false">Tampilkan</button></div>
+      <button class="login-submit" type="submit">Masuk ke Dashboard</button>
+      <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
     </form>
+    <div class="login-note">Akun pengurus dibuat dan diotorisasi oleh administrator dusun.</div>
+    <a class="login-return" href="/">← Kembali ke website utama</a>
   </section>
   <script>
     import { getClientAuth, loginAdminWithCredentials } from '../../lib/firebase/client';
@@ -20,6 +22,14 @@ import AdminLoginLayout from '../../layouts/AdminLoginLayout.astro';
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
     const emailInput = form?.querySelector<HTMLInputElement>('#email');
     const passwordInput = form?.querySelector<HTMLInputElement>('#password');
+    const passwordToggle = document.querySelector<HTMLButtonElement>('#password-toggle');
+    passwordToggle?.addEventListener('click', () => {
+      if (!passwordInput) return;
+      const visible = passwordInput.type === 'text';
+      passwordInput.type = visible ? 'password' : 'text';
+      passwordToggle.textContent = visible ? 'Tampilkan' : 'Sembunyikan';
+      passwordToggle.setAttribute('aria-pressed', String(!visible));
+    });
     try { getClientAuth(); }
     catch { if (message) message.textContent = 'Konfigurasi Firebase belum tersedia atau belum benar.'; }
     form?.addEventListener('submit', async (event) => {
