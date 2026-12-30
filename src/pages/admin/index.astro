@@ -3,8 +3,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 ---
 <AdminLayout title="Dasbor pengurus">
   <section class="admin-dashboard-intro">
-    <div><span class="eyebrow">PANEL PENGELOLAAN</span><h1>Dasbor</h1><p>Kelola kabar dan informasi Dusun Ngalangombo.</p></div>
-    <a class="admin-primary-link" href="#content-form">Tambah konten <span aria-hidden="true">＋</span></a>
+    <div><span class="eyebrow">RUANG PENGELOLA</span><h1>Dashboard</h1><p>Semua cerita dan informasi Ngalangombo, tertata dalam satu tempat.</p></div>
+    <a class="admin-primary-link" href="#content-form"><span aria-hidden="true">＋</span> Buat konten</a>
   </section>
   <p id="admin-status" class="admin-status" role="status">Memuat data…</p>
   <section class="admin-stats" aria-label="Ringkasan konten">
@@ -15,7 +15,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   </section>
   <div class="admin-dashboard-grid">
     <form class="admin-card admin-editor" id="content-form">
-      <span class="eyebrow">KONTEN BARU</span><h2>Tambah konten</h2>
+      <span class="eyebrow">MULAI MENULIS</span><h2>Buat konten</h2>
       <label for="content-type">Apa yang ingin ditambahkan?</label>
       <select id="content-type" name="type">
         <option value="news">Kabar dusun</option><option value="umkm">UMKM</option><option value="galleryAlbums">Album galeri</option><option value="mapPlaces">Tempat di peta</option>

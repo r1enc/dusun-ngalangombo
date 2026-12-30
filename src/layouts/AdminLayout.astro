@@ -13,6 +13,9 @@ Astro.response.headers.set('Cache-Control', 'no-store, private');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <meta name="theme-color" content="#183428" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
     <title>{title} | Admin Ngalangombo</title>
   </head>
   <body class="admin-app">
@@ -22,11 +25,11 @@ Astro.response.headers.set('Cache-Control', 'no-store, private');
         <span><strong>Pengelola Ngalangombo</strong><small>Panel admin dusun</small></span>
       </a>
       <nav class="admin-nav" aria-label="Navigasi pengurus">
-        <a class="active" href="/admin/">Dasbor</a>
-        <a href="#content-form">Tambah konten</a>
-        <a href="#content-list">Daftar konten</a>
+        <a class="active" href="/admin/">Dashboard</a>
+        <a href="#content-form">Buat konten</a>
+        <a href="#content-list">Koleksi konten</a>
       </nav>
-      <div class="admin-account"><span>{admin?.email || 'Pengurus'}</span><button id="admin-logout" type="button">Keluar</button></div>
+      <div class="admin-account"><a class="admin-view-site" href="/" target="_blank" rel="noopener">Lihat situs ↗</a><span>{admin?.email || 'Pengurus'}</span><button id="admin-logout" type="button">Keluar</button></div>
     </header>
     <main class="admin-main"><slot /></main>
     <script>
