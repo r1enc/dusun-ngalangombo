@@ -33,7 +33,20 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
             const detailInner = document.createElement('div'); detailInner.className = 'umkm-detail-inner';
             const detailText = document.createElement('p'); detailText.textContent = item.body || item.description || '';
             if (detailText.textContent) detailInner.append(detailText);
-            if (item.publicContact) { const contact = document.createElement('a'); contact.className = 'pill-link'; contact.href = `https://wa.me/${String(item.publicContact).replace(/\D/g, '')}`; contact.textContent = 'Hubungi lewat WhatsApp'; contact.rel = 'noopener noreferrer'; detailInner.append(contact); }
+            if (Array.isArray(item.menuItems) && item.menuItems.length) {
+              const menuSection = document.createElement('section'); menuSection.className = 'umkm-menu-section';
+              const menuTitle = document.createElement('h3'); menuTitle.textContent = 'Menu';
+              const menuList = document.createElement('ul'); menuList.className = 'umkm-menu-list';
+              for (const menuItem of item.menuItems) {
+                if (!menuItem || typeof menuItem.name !== 'string') continue;
+                const entry = document.createElement('li');
+                const name = document.createElement('span'); name.textContent = menuItem.name;
+                const price = document.createElement('strong'); price.textContent = `Rp ${Number(menuItem.price || 0).toLocaleString('id-ID')}`;
+                entry.append(name, price); menuList.append(entry);
+              }
+              menuSection.append(menuTitle, menuList); detailInner.append(menuSection);
+            }
+            if (item.publicContact) { const contact = document.createElement('a'); contact.className = 'pill-link'; const message = item.menuItems?.length ? `Halo, saya ingin bertanya tentang menu ${item.title || item.name}.` : `Halo, saya ingin bertanya tentang ${item.title || item.name}.`; contact.href = `https://wa.me/${String(item.publicContact).replace(/\D/g, '')}?text=${encodeURIComponent(message)}`; contact.textContent = 'Pesan lewat WhatsApp'; contact.rel = 'noopener noreferrer'; contact.target = '_blank'; detailInner.append(contact); }
             if (item.mapUrl && /^https:\/\//i.test(String(item.mapUrl))) { const location = document.createElement('a'); location.className = 'pill-link'; location.href = String(item.mapUrl); location.textContent = 'Lihat lokasi di Google Maps ↗'; location.target = '_blank'; location.rel = 'noopener noreferrer'; detailInner.append(location); }
             detail.append(detailInner);
             toggle.addEventListener('click', () => { const expanded = toggle.getAttribute('aria-expanded') === 'true'; toggle.setAttribute('aria-expanded', String(!expanded)); detail.classList.toggle('is-open', !expanded); detail.inert = expanded; toggle.textContent = expanded ? 'Lihat keterangan +' : 'Tutup keterangan −'; });

@@ -3,12 +3,12 @@ import AdminLoginLayout from '../../layouts/AdminLoginLayout.astro';
 ---
 <AdminLoginLayout title="Masuk pengurus">
   <section class="login-card" aria-labelledby="login-title">
-    <img class="login-wordmark" src="/images/ngalangombo-wordmark.png" alt="ngalangombo" />
-    <h1 id="login-title">Panel Pengelola Ngalangombo</h1>
+    <img class="login-wordmark" src="/images/ngalangombo-logo.webp" alt="Logo Ngalangombo" />
+    <h1 id="login-title">Panel Admin Ngalangombo</h1>
     <p class="login-description">Kelola kabar, usaha, dan informasi warga dusun.</p>
     <form id="login-form">
       <label for="email">EMAIL PENGURUS</label><input id="email" name="email" type="email" autocomplete="username" placeholder="nama@email.com" required />
-      <label for="password">KATA SANDI</label><div class="login-password"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required /><button id="password-toggle" type="button" aria-pressed="false">Tampilkan</button></div>
+      <label for="password">KATA SANDI</label><div class="login-password"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required /><button id="password-toggle" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/><path class="eye-slash" d="m4 4 16 16"/></svg></button></div>
       <button class="login-submit" type="submit">Masuk ke Dashboard</button>
       <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
     </form>
@@ -27,7 +27,7 @@ import AdminLoginLayout from '../../layouts/AdminLoginLayout.astro';
       if (!passwordInput) return;
       const visible = passwordInput.type === 'text';
       passwordInput.type = visible ? 'password' : 'text';
-      passwordToggle.textContent = visible ? 'Tampilkan' : 'Sembunyikan';
+      passwordToggle.setAttribute('aria-label', visible ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi');
       passwordToggle.setAttribute('aria-pressed', String(!visible));
     });
     try { getClientAuth(); }

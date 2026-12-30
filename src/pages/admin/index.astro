@@ -32,7 +32,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <div class="content-fields" data-for="umkm" hidden>
         <label for="umkm-category">Jenis usaha</label><input id="umkm-category" name="category" maxlength="80" placeholder="Kuliner, kerajinan, jasa…" />
         <label for="umkm-summary">Deskripsi singkat</label><textarea id="umkm-summary" name="summary" rows="3" maxlength="300" placeholder="Apa yang ditawarkan?"></textarea>
-        <label for="umkm-body">Detail usaha</label><textarea id="umkm-body" name="body" rows="5" maxlength="12000" placeholder="Jam buka, produk, atau informasi lainnya"></textarea>
+        <label for="umkm-body">Detail usaha</label><textarea id="umkm-body" name="body" rows="4" maxlength="12000" placeholder="Jam buka dan informasi tambahan"></textarea>
+        <fieldset class="umkm-menu-editor"><legend>Menu atau produk</legend><p class="field-hint">Tambahkan nama dan harga yang akan terlihat saat pengunjung membuka keterangan usaha.</p><div id="umkm-menu-rows"></div><button id="umkm-menu-add" class="menu-add-button" type="button">＋ Tambah menu</button></fieldset>
         <label for="umkm-contact">WhatsApp usaha <span class="label-note">opsional, format 628…</span></label><input id="umkm-contact" name="publicContact" inputmode="tel" placeholder="6281234567890" />
         <label for="umkm-map">Tautan Google Maps <span class="label-note">opsional</span></label><input id="umkm-map" name="mapUrl" type="url" placeholder="https://maps.app.goo.gl/…" />
       </div>
@@ -73,6 +74,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const slugField = document.querySelector<HTMLInputElement>('#content-slug');
     const titleField = document.querySelector<HTMLInputElement>('#content-title');
     const typeHint = document.querySelector<HTMLElement>('#type-hint');
+    const menuRows = document.querySelector<HTMLElement>('#umkm-menu-rows');
+    const addMenuButton = document.querySelector<HTMLButtonElement>('#umkm-menu-add');
+    const addMenuRow = () => {
+      if (!menuRows) return;
+      const row = document.createElement('div'); row.className = 'umkm-menu-input-row';
+      const name = document.createElement('input'); name.name = 'menuName'; name.placeholder = 'Nama menu atau produk'; name.maxLength = 100; name.setAttribute('aria-label','Nama menu atau produk');
+      const price = document.createElement('input'); price.name = 'menuPrice'; price.type = 'number'; price.min = '0'; price.step = '500'; price.inputMode = 'numeric'; price.placeholder = 'Harga (Rp)'; price.setAttribute('aria-label','Harga dalam rupiah');
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'menu-remove-button'; remove.setAttribute('aria-label','Hapus baris menu'); remove.textContent = '×'; remove.addEventListener('click', () => row.remove());
+      row.append(name, price, remove); menuRows.append(row);
+    };
+    addMenuButton?.addEventListener('click', addMenuRow);
     const updateFields = () => {
       const type = typeField?.value || 'news';
       document.querySelectorAll<HTMLElement>('.content-fields[data-for]').forEach((section) => {
@@ -83,7 +95,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (typeHint) typeHint.textContent = hints[type] || '';
       if (saveMessage) saveMessage.textContent = '';
     };
-    typeField?.addEventListener('change', updateFields);
+    typeField?.addEventListener('change', () => { updateFields(); if (typeField.value === 'umkm' && !menuRows?.children.length) addMenuRow(); });
     updateFields();
 
     async function readCollection(name: string) {
@@ -145,6 +157,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const payload: Record<string, unknown> = { collection, title: String(values.get('title') || '').trim(), slug, status: String(values.get('status') || 'draft') };
       for (const key of ['category', 'summary', 'body', 'publicContact', 'mapUrl', 'eventDate']) {
         const value = String(values.get(key) || '').trim(); if (value) payload[key] = value;
+      }
+      if (collection === 'umkm') {
+        const names = values.getAll('menuName'); const prices = values.getAll('menuPrice');
+        payload.menuItems = names.map((value, index) => { const rawPrice = String(prices[index] || '').trim(); return { name: String(value).trim(), price: rawPrice ? Number(rawPrice) : Number.NaN }; }).filter((item) => item.name && Number.isFinite(item.price) && item.price >= 0);
       }
       if (collection === 'mapPlaces' && !/^https:\/\/(maps\.app\.goo\.gl|www\.google\.[^/]+\/maps|maps\.google\.[^/]+)\//i.test(String(payload.mapUrl || ''))) { saveMessage.textContent = 'Tempel tautan Google Maps yang diawali https://maps.app.goo.gl/ atau maps.google.com.'; return; }
       saveMessage.textContent = 'Menyimpan…';

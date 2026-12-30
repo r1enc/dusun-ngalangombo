@@ -52,6 +52,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
       data.category = category || 'Usaha warga';
       data.summary = summary;
       data.body = bodyText;
+      const rawItems = Array.isArray(body.menuItems) ? body.menuItems.slice(0, 100) : [];
+      const menuItems = rawItems.map((item: any) => ({
+        name: String(item?.name || '').trim().slice(0, 100),
+        price: Number(item?.price),
+      })).filter((item: { name: string; price: number }) => item.name && Number.isFinite(item.price) && item.price >= 0 && item.price <= 999999999999);
+      data.menuItems = menuItems;
       if (typeof body.publicContact === 'string') data.publicContact = body.publicContact.replace(/\D/g, '').slice(0, 20);
       if (typeof body.mapUrl === 'string' && body.mapUrl.trim()) {
         try { const url = new URL(body.mapUrl); if (url.protocol !== 'https:') throw new Error(); data.mapUrl = url.toString(); }
