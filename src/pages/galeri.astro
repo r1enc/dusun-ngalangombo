@@ -3,5 +3,32 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 <SiteLayout title="Galeri Ngalangombo | Foto Kegiatan Warga" description="Lihat foto kegiatan dan suasana Dusun Ngalangombo.">
   <header class="page-hero"><span class="eyebrow">[ GALERI ]</span><h1>Ngalangombo dalam foto</h1><p>Foto kegiatan dan suasana dusun, dikurasi bersama warga.</p></header>
-  <section class="page-content"><div class="empty-state"><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada foto di sini</h2><p>Foto kegiatan warga akan tampil setelah diunggah dan mendapat persetujuan publikasi.</p></div><p><a class="text-link" href="/berita/">Baca kabar dusun <span aria-hidden="true">→</span></a></p></section>
+  <section class="page-content"><div class="card-grid" id="gallery-grid"></div><div class="empty-state" id="gallery-empty"><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada album</h2><p>Album foto kegiatan warga akan tampil setelah diterbitkan pengurus.</p></div><p><a class="text-link" href="/berita/">Baca kabar dusun <span aria-hidden="true">→</span></a></p></section>
+  <script>
+    import { firebaseReady } from '../lib/firebase';
+    import { optimizedImageUrl } from '../lib/imagekit-url';
+    const grid = document.querySelector<HTMLElement>('#gallery-grid');
+    const empty = document.querySelector<HTMLElement>('#gallery-empty');
+    if (firebaseReady && grid && empty) {
+      try {
+        const [{ db }, { collection, getDocs, query, where }] = await Promise.all([import('../lib/firebase-public-db'), import('firebase/firestore/lite')]);
+        if (!db) throw new Error('Firebase belum aktif.');
+        const results = await getDocs(query(collection(db, 'galleryAlbums'), where('status', '==', 'published')));
+        const albums = results.docs.map((doc) => ({ id: doc.id, ...doc.data() })).sort((a, b) => String(b.eventDate || b.publishedAt || '').localeCompare(String(a.eventDate || a.publishedAt || '')));
+        if (albums.length) {
+          empty.hidden = true;
+          for (const album of albums) {
+            const card = document.createElement('article'); card.className = 'content-card';
+            const art = document.createElement('div'); art.className = 'card-art';
+            if (album.image?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(album.image.url, 720); image.alt = album.image.alt || album.title || 'Foto album kegiatan'; image.loading = 'lazy'; art.append(image); }
+            const body = document.createElement('div'); body.className = 'card-body';
+            const date = document.createElement('span'); date.className = 'eyebrow'; date.textContent = album.eventDate ? new Date(`${album.eventDate}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Album warga';
+            const title = document.createElement('h2'); title.textContent = album.title || 'Album kegiatan';
+            const summary = document.createElement('p'); summary.textContent = album.summary || album.body || '';
+            body.append(date, title, summary); card.append(art, body); grid.append(card);
+          }
+        }
+      } catch { empty.querySelector('p')!.textContent = 'Album foto belum dapat dimuat. Silakan coba lagi nanti.'; }
+    }
+  </script>
 </SiteLayout>

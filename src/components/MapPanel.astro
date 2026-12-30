@@ -56,6 +56,7 @@ const { compact = false, heading = true } = Astro.props;
     </div>
     <div class="map-legend" aria-label="Arti garis di peta"><span><i class="legend-boundary"></i>Batas dusun</span><span><i class="legend-rt"></i>Batas RT</span><span><i class="legend-road"></i>Jalan</span><span><i class="legend-river"></i>Sungai</span></div>
     <p class="map-help">Ketuk ikon untuk melihat keterangan tempatnya, atau pilih RT untuk mendekat ke wilayahnya.</p>
+    <div class="map-place-directory" aria-label="Tautan tempat di Google Maps" hidden></div>
     <ul class="sr-only">{places.map((place) => <li>{place.name}, {place.category}, {place.rt}</li>)}</ul>
   </div>
 </section>
@@ -75,6 +76,17 @@ const { compact = false, heading = true } = Astro.props;
         const entries = await getDocs(query(collection(db, 'mapPlaces'), where('status', '==', 'published')));
         entries.forEach((entry) => {
           const place = entry.data();
+          if (typeof place.mapUrl === 'string' && place.mapUrl.startsWith('https://')) {
+            const directory = section.querySelector<HTMLElement>('.map-place-directory');
+            if (directory) {
+              directory.hidden = false;
+              const link = document.createElement('a'); link.href = place.mapUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'map-place-link';
+              const name = document.createElement('strong'); name.textContent = String(place.title || place.name || 'Tempat');
+              const detail = document.createElement('span'); detail.textContent = [place.category || place.regionCode, place.summary].filter(Boolean).join(' · ');
+              const action = document.createElement('span'); action.textContent = 'Buka Maps ↗';
+              link.append(name, detail, action); directory.append(link);
+            }
+          }
           if (!Number.isFinite(place.xPct) || !Number.isFinite(place.yPct)) return;
           const marker = document.createElement('button');
           marker.type = 'button'; marker.className = 'map-marker';

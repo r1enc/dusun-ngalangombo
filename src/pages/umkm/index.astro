@@ -31,6 +31,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
             toggle.addEventListener('click', () => { detail.hidden = !detail.hidden; toggle.setAttribute('aria-expanded', String(!detail.hidden)); toggle.textContent = detail.hidden ? 'Lihat keterangan' : 'Tutup keterangan'; });
             body.append(category, heading, summary, toggle, detail);
             if (item.publicContact) { const contact = document.createElement('a'); contact.className = 'pill-link'; contact.href = `https://wa.me/${String(item.publicContact).replace(/\D/g, '')}`; contact.textContent = 'Hubungi lewat WhatsApp'; contact.rel = 'noopener noreferrer'; body.append(contact); }
+            if (item.mapUrl && /^https:\/\//i.test(String(item.mapUrl))) { const location = document.createElement('a'); location.className = 'pill-link'; location.href = String(item.mapUrl); location.textContent = 'Lihat lokasi di Google Maps ↗'; location.target = '_blank'; location.rel = 'noopener noreferrer'; body.append(location); }
             card.append(image, body); grid.append(card);
           }
         }

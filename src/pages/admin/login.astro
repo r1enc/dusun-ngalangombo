@@ -1,9 +1,18 @@
 ---
-import SiteLayout from '../../layouts/SiteLayout.astro';
+import AdminLoginLayout from '../../layouts/AdminLoginLayout.astro';
 ---
-<SiteLayout title="Masuk Pengurus | Ngalangombo" description="Masuk ke panel pengelolaan konten Ngalangombo." noindex={true}>
-  <header class="page-hero"><span class="eyebrow">[ AREA PENGURUS ]</span><h1>Masuk pengurus</h1><p>Gunakan akun yang sudah didaftarkan untuk mengelola konten dusun.</p></header>
-  <section class="page-content"><form class="admin-card" id="login-form"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required /><label for="password">Kata sandi</label><input id="password" name="password" type="password" autocomplete="current-password" required /><button type="submit">Masuk</button><p class="form-message" id="login-message" role="status">Menghubungkan akun pengurus…</p></form></section>
+<AdminLoginLayout title="Masuk pengurus">
+  <section class="login-card" aria-labelledby="login-title">
+    <span class="eyebrow">AREA PENGURUS</span>
+    <h1 id="login-title">Selamat datang.</h1>
+    <p class="login-description">Masuk untuk mengelola informasi Ngalangombo.</p>
+    <form id="login-form">
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required />
+      <label for="password">Kata sandi</label><input id="password" name="password" type="password" autocomplete="current-password" required />
+      <button type="submit">Masuk ke dasbor <span aria-hidden="true">→</span></button>
+      <p class="form-message" id="login-message" role="status" aria-live="polite">Siapkan akun pengurus untuk masuk.</p>
+    </form>
+  </section>
   <script>
     import { getClientAuth, loginAdminWithCredentials } from '../../lib/firebase/client';
     const form = document.querySelector<HTMLFormElement>('#login-form');
@@ -43,4 +52,4 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
       }
     });
   </script>
-</SiteLayout>
+</AdminLoginLayout>

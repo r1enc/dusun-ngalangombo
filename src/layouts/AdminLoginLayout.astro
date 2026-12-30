@@ -1,0 +1,20 @@
+---
+import '../styles/global.css';
+interface Props { title: string; }
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#f3eee5" />
+    <title>{title} | Ngalangombo</title>
+  </head>
+  <body class="admin-login-page">
+    <a class="login-back" href="/" aria-label="Kembali ke situs Ngalangombo">← <span>Ngalangombo</span></a>
+    <main class="login-main"><slot /></main>
+    <p class="login-footnote">Panel pengelolaan informasi dusun</p>
+  </body>
+</html>

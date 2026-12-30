@@ -36,20 +36,46 @@ export const POST: APIRoute = async ({ request, locals }) => {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) return Response.json({ error: 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.' }, { status: 400 });
     const now = new Date().toISOString();
     const data: Record<string, unknown> = {
-      title, name: title, slug,
-      category: String(body.category || '').trim().slice(0, 80),
-      summary: String(body.summary || '').trim().slice(0, 300),
-      body: String(body.body || '').trim().slice(0, 12000),
-      status, createdAt: now, updatedAt: now,
+      title, name: title, slug, status,
+      createdAt: now, updatedAt: now,
       createdBy: auth.admin.uid, updatedBy: auth.admin.uid,
     };
+    const category = String(body.category || '').trim().slice(0, 80);
+    const summary = String(body.summary || '').trim().slice(0, 300);
+    const bodyText = String(body.body || '').trim().slice(0, 12000);
+    if (collectionName === 'news') {
+      data.category = category || 'Informasi';
+      data.summary = summary;
+      data.body = bodyText;
+    }
+    if (collectionName === 'umkm') {
+      data.category = category || 'Usaha warga';
+      data.summary = summary;
+      data.body = bodyText;
+      if (typeof body.publicContact === 'string') data.publicContact = body.publicContact.replace(/\D/g, '').slice(0, 20);
+      if (typeof body.mapUrl === 'string' && body.mapUrl.trim()) {
+        try { const url = new URL(body.mapUrl); if (url.protocol !== 'https:') throw new Error(); data.mapUrl = url.toString(); }
+        catch { return Response.json({ error: 'Tautan lokasi harus berupa URL HTTPS yang valid.' }, { status: 400 }); }
+      }
+    }
+    if (collectionName === 'galleryAlbums') {
+      data.summary = summary;
+      data.body = bodyText;
+      if (typeof body.eventDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.eventDate)) data.eventDate = body.eventDate;
+    }
     if (status === 'published') data.publishedAt = now;
     if (collectionName === 'mapPlaces') {
-      const lat = Number(body.lat); const lng = Number(body.lng); const xPct = Number(body.xPct); const yPct = Number(body.yPct);
-      if (![lat, lng, xPct, yPct].every(Number.isFinite) || lat < -90 || lat > 90 || lng < -180 || lng > 180 || xPct < 0 || xPct > 100 || yPct < 0 || yPct > 100) {
-        return Response.json({ error: 'Tempat peta memerlukan koordinat valid dan posisi X/Y 0 sampai 100.' }, { status: 400 });
-      }
-      data.lat = lat; data.lng = lng; data.xPct = xPct; data.yPct = yPct; data.regionCode = data.category;
+      if (!['RT 01', 'RT 02', 'RT 03', 'RT 04'].includes(category)) return Response.json({ error: 'Pilih wilayah RT untuk tempat ini.' }, { status: 400 });
+      if (typeof body.mapUrl !== 'string') return Response.json({ error: 'Tautan Google Maps wajib diisi.' }, { status: 400 });
+      try {
+        const url = new URL(body.mapUrl);
+        const mapsHost = url.hostname === 'maps.app.goo.gl' || url.hostname === 'maps.google.com' || /^www\.google\.[a-z.]+$/.test(url.hostname) && url.pathname.startsWith('/maps');
+        if (url.protocol !== 'https:' || !mapsHost) throw new Error();
+        data.mapUrl = url.toString();
+      } catch { return Response.json({ error: 'Gunakan tautan Google Maps HTTPS yang valid.' }, { status: 400 }); }
+      data.category = category;
+      data.regionCode = category;
+      data.summary = summary;
     }
     if (body.image && typeof body.image === 'object' && typeof body.image.url === 'string' && typeof body.image.alt === 'string') {
       data.image = { fileId: String(body.image.fileId || ''), url: body.image.url, width: Number(body.image.width) || 0, height: Number(body.image.height) || 0, alt: body.image.alt.slice(0, 180) };
