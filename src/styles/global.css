@@ -7,7 +7,7 @@
   --accent: #c6d88a;
   --muted: #687269;
   --line: rgba(24, 52, 40, .15);
-  --sans: 'Figtree', 'Segoe UI', sans-serif;
+  --sans: 'Outfit', 'Segoe UI', sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   --content: 1200px;
 }
@@ -116,6 +116,9 @@ h3 { font-size: clamp(26px, 2.4vw, 34px); line-height: 1.1; }
 .map-help { margin: 13px 0 0; font-size: 13px; color: #71685d; }
 .map-section-compact { display: block; padding: 0; }
 .map-section-compact .map-intro { display: none; }
+.map-section-no-intro { display: block; width: 100%; max-width: 1360px; padding: 30px clamp(16px, 4vw, 56px) 100px; }
+.map-section-no-intro .map-column { width: 100%; }
+.map-section-no-intro .map-visual { aspect-ratio: 1.82; min-height: 380px; }
 .page-hero { padding: 83px 32px 70px; max-width: var(--content); margin: auto; }
 .page-hero h1 { margin: 19px 0 20px; max-width: 900px; font-size: clamp(53px, 7vw, 98px); }
 .page-hero p { max-width: 650px; color: #655c51; font-size: 18px; }
@@ -350,8 +353,6 @@ button, input, select, textarea { font-family: var(--sans); }
   .site-header { grid-template-columns: 1fr auto; height: 69px; padding: 0 24px; }
   .desktop-nav, .header-actions { display: none; }
   .menu-toggle { display: grid; place-items: center; justify-self: end; width: 43px; height: 43px; border: 1px solid var(--line); border-radius: 50%; background: transparent; font-size: 20px; cursor: pointer; }
-  .mobile-menu:not([hidden]) { position: absolute; z-index: 9; top: 69px; left: 0; right: 0; display: grid; padding: 12px 24px 20px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 12px 18px #251f1912; }
-  .mobile-menu a { padding: 12px 4px; text-decoration: none; border-bottom: 1px solid var(--line); }
   .hero { min-height: min(670px, calc(100svh - 69px)); }
   .hero-copy { grid-template-columns: 1fr; padding: 35px 25px 27px; }
   .hero-copy h1 { font-size: clamp(48px, 10vw, 78px); }
@@ -572,4 +573,88 @@ h1 em, .display-italic, .hero-subtitle, .hero-subtitle em, .two-col .section-lea
   .admin-primary-link { min-height: 39px; padding: 0 12px; font-size: 12px; }
   .admin-dashboard-grid .admin-card { padding: 18px 15px; }
   .admin-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+/* Final responsive polish: consistent wordmark, typography and mobile navigation. */
+.site-header .brand, .site-footer .brand, .admin-brand,
+.site-header nav a, .site-header .header-contact, .site-header .header-admin,
+.footer-shortcuts a, .admin-nav a, .admin-account button {
+  font-family: var(--sans);
+  font-weight: 700;
+}
+.site-header { min-height: 76px; }
+.site-header .brand { gap: 7px; align-items: flex-start; font-size: 0; line-height: 1; }
+.wordmark { width: 172px; height: 34px; object-fit: contain; object-position: left center; }
+.site-header .brand small { margin: 0; font-size: 10px; font-weight: 600; }
+.site-footer .footer-brand { display: inline-flex; width: auto; }
+.site-footer .footer-brand .wordmark { width: 178px; height: 36px; }
+.header-contact { border: 1px solid transparent; transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+.header-contact.active, .header-contact[aria-current="page"] { background: var(--paper); color: var(--ink); }
+.header-contact.active:hover { background: #fffdf6; }
+.header-admin { font-weight: 700; }
+.footer-shortcuts a { min-height: 36px; align-items: center; font-size: 14px; }
+.admin-wordmark { width: 165px; height: 34px; object-fit: contain; object-position: left center; }
+.admin-brand { gap: 14px; }
+.admin-account button { font-weight: 700; }
+.login-wordmark { width: min(240px, 72%); height: 54px; margin: 0 auto 18px; object-fit: contain; filter: brightness(0) saturate(100%) invert(17%) sepia(12%) saturate(1230%) hue-rotate(98deg) brightness(91%) contrast(92%); }
+.login-card { padding: 38px 40px 30px; border-color: rgba(24,52,40,.1); border-radius: 24px; }
+.login-card h1 { font: 700 clamp(25px,4vw,29px)/1.2 var(--sans); letter-spacing: -.04em; }
+.login-description { line-height: 1.55; }
+.login-card .login-submit { background: var(--ink); font-weight: 700; }
+.login-note { font-size: 12px; }
+.map-section-no-intro { max-width: 1440px; padding: 28px clamp(16px,4vw,60px) 96px; }
+.map-section-no-intro .map-visual { min-height: 0; aspect-ratio: 1.82; }
+.map-section-no-intro .map-filters { margin-bottom: 14px; }
+.admin-header, .site-header { font-family: var(--sans); }
+.admin-header *, .site-header *, .site-footer * { font-family: var(--sans); }
+.admin-brand strong, .admin-brand small { font-weight: 700; }
+.admin-nav a.active { background: var(--paper); color: var(--ink); font-weight: 700; }
+.admin-dashboard-intro { box-shadow: 0 16px 35px rgba(24,52,40,.08); }
+.admin-stats article, .admin-dashboard-grid .admin-card { border-radius: 16px; }
+.admin-dashboard-grid .admin-card { box-shadow: 0 8px 26px rgba(24,52,40,.045); }
+@media (max-width: 920px) {
+  .site-header { min-height: 74px; height: 74px; grid-template-columns: 1fr; padding-inline: 19px; }
+  .site-header .brand { gap: 6px; }
+  .wordmark { width: 158px; height: 30px; }
+  .site-header .brand small { font-size: 9px; }
+  .mobile-menu:not([hidden]) {
+    position: fixed; z-index: 50; inset: auto 0 0; width: 100%; height: auto; min-height: 0;
+    display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); grid-template-rows: 48px;
+    align-content: center; align-items: center; gap: 3px; overflow: visible;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    border: 0; border-top: 1px solid rgba(255,255,255,.12); background: var(--ink);
+    box-shadow: 0 -8px 24px rgba(17,39,29,.15);
+  }
+  .mobile-menu:not([hidden]) a, .mobile-menu:not([hidden]) button {
+    width: 100%; min-width: 0; height: 44px; min-height: 44px; padding: 0 2px;
+    display: grid; place-items: center; align-self: center; border: 0; border-radius: 12px;
+    background: transparent; color: #e6ebe4; font: 600 11px/1.15 var(--sans);
+    text-align: center; text-decoration: none; white-space: nowrap;
+  }
+  .mobile-menu:not([hidden]) a.active, .mobile-menu:not([hidden]) button.active { background: var(--paper); color: var(--ink); font-weight: 700; }
+  .mobile-menu:not([hidden]) a:last-child { border: 0; }
+  .map-section-no-intro { padding: 18px 16px 60px; }
+  .map-section-no-intro .map-visual { aspect-ratio: 1.45; }
+  .map-section:not(.map-section-no-intro) { grid-template-columns: 1fr; }
+  .map-section:not(.map-section-no-intro) .map-intro { max-width: 650px; }
+  .footer-shortcuts a { min-height: 40px; }
+}
+@media (max-width: 580px) {
+  .site-header { height: 78px; min-height: 78px; padding-inline: 17px; }
+  .wordmark { width: 150px; height: 29px; }
+  .site-header .brand small { font-size: 9px; }
+  .site-footer .footer-brand .wordmark { width: 158px; height: 32px; }
+  .admin-wordmark { width: 142px; height: 29px; }
+  .admin-brand { gap: 8px; }
+  .login-card { width: min(100%, 448px); padding: 30px 22px 24px; border-radius: 20px; }
+  .login-wordmark { height: 46px; margin-bottom: 14px; }
+  .login-card h1 { font-size: 25px; }
+  .map-section-no-intro { padding: 14px 13px 52px; }
+  .map-section-no-intro .map-visual { aspect-ratio: 1.12; min-height: 270px; }
+  .map-section-no-intro .map-filters { gap: 6px; }
+  .map-section-no-intro .map-filter { min-height: 37px; padding-inline: 10px; font-size: 12px; }
+  .map-section-no-intro .map-legend { gap: 9px 14px; font-size: 11px; }
+  .map-section-no-intro .map-help { font-size: 12px; }
+  .admin-dashboard-intro { border-radius: 17px; }
+  .admin-dashboard-grid .admin-card { border-radius: 14px; }
 }

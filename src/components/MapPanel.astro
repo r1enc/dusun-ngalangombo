@@ -3,7 +3,7 @@ import { places, regions } from '../data/site';
 interface Props { compact?: boolean; heading?: boolean }
 const { compact = false, heading = true } = Astro.props;
 ---
-<section class:list={['map-section', { 'map-section-compact': compact }]} aria-labelledby={heading ? 'map-title' : undefined} aria-label={!heading ? 'Peta wilayah Dusun Ngalangombo' : undefined}>
+<section class:list={['map-section', { 'map-section-compact': compact, 'map-section-no-intro': !heading }]} aria-labelledby={heading ? 'map-title' : undefined} aria-label={!heading ? 'Peta wilayah Dusun Ngalangombo' : undefined}>
   {heading && <div class="map-intro">
     <span class="eyebrow">LOKASI DUSUN</span>
     <h2 id="map-title">Dusun Ngalangombo,<br /><em>[Wilayah administratif]</em></h2>
