@@ -1,12 +1,12 @@
 ---
-import { places, regions } from '../data/site';
+import { places, regions, site } from '../data/site';
 interface Props { compact?: boolean; heading?: boolean }
 const { compact = false, heading = true } = Astro.props;
 ---
 <section class:list={['map-section', { 'map-section-compact': compact, 'map-section-no-intro': !heading }]} aria-labelledby={heading ? 'map-title' : undefined} aria-label={!heading ? 'Peta wilayah Dusun Ngalangombo' : undefined}>
   {heading && <div class="map-intro">
     <span class="eyebrow">LOKASI DUSUN</span>
-    <h2 id="map-title">Dusun Ngalangombo,<br /><em>[Wilayah administratif]</em></h2>
+    <h2 id="map-title">Dusun Ngalangombo,<br /><em>{site.address}</em></h2>
     <p>Pilih wilayah RT atau ketuk penanda untuk melihat tempat.</p>
     <a class="text-link" href="/profil/">Kenali dusun <span aria-hidden="true">→</span></a>
   </div>}

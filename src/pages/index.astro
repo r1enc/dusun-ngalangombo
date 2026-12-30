@@ -1,73 +1,138 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import MapPanel from '../components/MapPanel.astro';
-import { site } from '../data/site';
+import { regions, site } from '../data/site';
 ---
-<SiteLayout title="Ngalangombo | Situs Informasi Dusun" description="Kenali Dusun Ngalangombo, wilayah, cerita warga, kabar, usaha lokal, galeri, dan lokasi fasilitas dusun.">
+<SiteLayout title="Ngalangombo | Situs Informasi Dusun" description="Kenali Dusun Ngalangombo, wilayah, kabar warga, usaha lokal, dan lokasi fasilitas dusun.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'Ngalangombo',
-    alternateName: 'Dusun Ngalangombo',
-    url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id',
-    inLanguage: 'id-ID',
-    description: 'Situs informasi Dusun Ngalangombo.',
-    publisher: { '@type': 'Organization', name: 'Dusun Ngalangombo' },
+    '@context': 'https://schema.org', '@type': 'WebSite', name: 'Ngalangombo', alternateName: 'Dusun Ngalangombo',
+    url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id', inLanguage: 'id-ID',
+    description: 'Situs informasi Dusun Ngalangombo.', publisher: { '@type': 'Organization', name: 'Dusun Ngalangombo' },
   })} />
+
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <h1 id="hero-title">NGALANGOMBO,<br /><em>Tradisi</em><br />dan KEBERSAMAAN.</h1>
       <p class="hero-kicker"><strong>Sugeng rawuh</strong> di Dusun Ngalangombo,<br />{site.address}</p>
-      <p class="hero-subtitle">Satu dusun, <em>banyak cerita.</em></p>
+      <p class="hero-subtitle">EMPAT <em>rukun tetangga</em>, SATU dusun.</p>
       <div class="hero-bottom"><span class="eyebrow">MENGENAL DUSUN DAN WARGANYA</span><a class="outline-link" href="/profil/">Kenali dusun <span aria-hidden="true">→</span></a></div>
     </div>
   </section>
-  <section class="section-wrap dark" aria-labelledby="tentang-title"><div class="section-inner about-grid">
-    <div class="about-copy"><span class="eyebrow">[ TENTANG DUSUN ]</span><h2 id="tentang-title">Satu dusun di <span class="soft">Ngalangombo</span> — rumah bagi ladang, keluarga, dan cerita warganya.</h2><p>{site.intro} Informasi wilayah dan sejarah dapat dilengkapi oleh pengurus dusun.</p><div class="about-stat"><strong>4</strong><span>RT<br />WILAYAH</span></div><a class="outline-link" href="/penduduk/">Data penduduk <span aria-hidden="true">→</span></a></div>
-    <div><svg class="tree-illustration" viewBox="0 0 520 390" role="img" aria-label="Ilustrasi satu batang dengan empat cabang RT"><g fill="none" stroke="#eee7dc" stroke-width="2"><path d="M260 332q-8-68 0-145l-5-105m5 110q-55-63-145-83m145 89q55-70 145-98m-145 72q-80-22-171 4m171 24q77-20 170 3"/><path d="M255 145q-22-20-22-44m28 82q22-23 31-49m-129-16q-24-5-36-26m281-31q-6 22-29 35m-157 27q-27-15-32-39m119 43q25-11 34-35m-166 98q-22-9-36-28m264 12q24-13 32-31"/><path d="M246 334q-50 19-88 14m118-14q42 20 88 13M260 191q-23 52-20 141m21-131q20 63 21 132"/></g><g fill="#c99673"><path d="M123 95q-14-18-10-31 17 8 17 24zm55-29q-16-10-17-24 17 4 22 17zm58 10q-15-12-12-25 17 6 18 20zm67 12q14-18 30-16-2 17-20 23zm72-39q17-8 28 1-10 13-26 9zm65 60q15-15 30-10-6 16-23 17zm-263 77q-16-12-15-25 17 5 20 20zm247 9q13-16 27-13-3 16-20 20z"/></g></svg><p class="tree-caption">SATU BATANG, EMPAT DAHAN</p></div>
-  </div></section>
-  <section class="section-wrap home-news" id="home-news" aria-labelledby="kabar-preview" hidden><div class="two-col"><div><span class="eyebrow">[ KABAR DUSUN ]</span><h2 class="section-lead" id="kabar-preview">Catatan terbaru dari Ngalangombo.</h2><a class="pill-link" href="/berita/">Semua kabar <span aria-hidden="true">→</span></a></div><div class="content-list" id="home-news-list"></div></div></section>
+
+  <section class="section-wrap dark home-about" aria-labelledby="tentang-title">
+    <div class="section-inner about-grid">
+      <div class="about-copy">
+        <span class="eyebrow">[ TENTANG DUSUN ]</span>
+        <h2 id="tentang-title">Empat RT di satu dusun di Kalurahan Dadapayu, Kapanewon Semanu, Kabupaten Gunung Kidul — masing-masing dengan ladang, keluarga, dan ceritanya sendiri.</h2>
+        <p>{site.intro} <em>Supaya siapa pun bisa mengenal Ngalangombo, bahkan dari jauh.</em></p>
+        <div class="about-stat"><strong>4</strong><span>RT<br />WILAYAH</span></div>
+        <a class="outline-link" href="/penduduk/">Data penduduk <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="about-tree">
+        <svg class="tree-illustration" viewBox="0 0 520 390" role="img" aria-label="Satu batang dengan empat cabang wilayah RT">
+          <g fill="none" stroke="#eee7dc" stroke-width="2"><path d="M260 332q-8-68 0-145l-5-105m5 110q-55-63-145-83m145 89q55-70 145-98m-145 72q-80-22-171 4m171 24q77-20 170 3"/><path d="M255 145q-22-20-22-44m28 82q22-23 31-49m-129-16q-24-5-36-26m281-31q-6 22-29 35m-157 27q-27-15-32-39m119 43q25-11 34-35m-166 98q-22-9-36-28m264 12q24-13 32-31"/><path d="M246 334q-50 19-88 14m118-14q42 20 88 13M260 191q-23 52-20 141m21-131q20 63 21 132"/></g>
+          <g fill="#c99673"><path d="M123 95q-14-18-10-31 17 8 17 24zm55-29q-16-10-17-24 17 4 22 17zm58 10q-15-12-12-25 17 6 18 20zm67 12q14-18 30-16-2 17-20 23zm72-39q17-8 28 1-10 13-26 9zm65 60q15-15 30-10-6 16-23 17zm-263 77q-16-12-15-25 17 5 20 20zm247 9q13-16 27-13-3 16-20 20z"/></g>
+        </svg>
+        <div class="tree-rt-labels" aria-hidden="true"><span>RT 01</span><span>RT 02</span><span>RT 03</span><span>RT 04</span></div>
+        <p class="tree-caption">SATU BATANG, EMPAT DAHAN</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-explore section-wrap" aria-labelledby="explore-title">
+    <span class="eyebrow">[ JELAJAHI DUSUN ]</span>
+    <div class="section-heading"><h2 id="explore-title">Empat RT, satu dusun.</h2><p>Pilih wilayah untuk melihat informasi setiap RT.</p></div>
+    <div class="home-rt-tabs" role="group" aria-label="Pilih wilayah RT">
+      {regions.map((region, index) => <button type="button" class:list={{ active: index === 0 }} data-home-rt={region.code} aria-pressed={index === 0}><i style={`--rt-color:${region.color}`}></i>{region.code}</button>)}
+    </div>
+    <a class="text-link" href="/penduduk/">Data penduduk <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="home-rt-detail" aria-labelledby="home-rt-title">
+    <div class="home-rt-detail-inner">
+      <span class="eyebrow">[ ISI TIAP RT ]</span>
+      <div class="home-rt-heading"><h2 id="home-rt-title">RT 01</h2><span id="home-rt-status">Data warga belum diisi</span></div>
+      <div class="home-rt-count"><span class="home-rt-icon" aria-hidden="true">⌂</span><span><strong id="home-rt-place-count">0</strong> tempat</span></div>
+      <div class="home-rt-links"><a href="/penduduk/#peta" id="home-rt-map-link">Lihat di peta</a><span aria-hidden="true">·</span><a href="/profil/#pengurus">Pengurus RT <span aria-hidden="true">→</span></a></div>
+      <div class="home-rt-place-list" id="home-rt-place-list" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="home-news section-wrap" id="home-news" aria-labelledby="home-news-title">
+    <div class="home-news-layout">
+      <div class="home-news-intro"><span class="eyebrow">[ KABAR DUSUN ]</span><h2 class="section-lead" id="home-news-title">Warga tidak perlu <em>menunggu kabar dari mulut ke mulut.</em> Pengumuman dan kegiatan tampil di satu tempat.</h2><a class="pill-link" href="/berita/">Semua kabar <span aria-hidden="true">→</span></a></div>
+      <div class="home-news-results" id="home-news-results" aria-live="polite"></div>
+    </div>
+  </section>
+
   <MapPanel />
-  <section class="section-wrap" aria-labelledby="umkm-home-title"><div class="feature-card"><div class="feature-card-copy"><span class="eyebrow">[ USAHA WARGA ]</span><h2 id="umkm-home-title">Karya dan jasa Ngalangombo</h2><p>Kenali usaha lokal dan hubungi pemiliknya lewat informasi yang sudah disetujui untuk dipublikasikan.</p><a class="pill-link" href="/umkm/">Lihat UMKM <span aria-hidden="true">→</span></a></div><div class="feature-card-art" role="img" aria-label="Ilustrasi suasana alam Ngalangombo"></div></div></section>
+
   <script>
     import { firebaseReady } from '../lib/firebase';
-    const newsSection = document.querySelector<HTMLElement>('#home-news');
-    const newsList = document.querySelector<HTMLElement>('#home-news-list');
-    if (firebaseReady && newsSection && newsList) {
+    import { optimizedImageUrl } from '../lib/imagekit-url';
+    const newsResults = document.querySelector<HTMLElement>('#home-news-results');
+    const rtTabs = document.querySelectorAll<HTMLButtonElement>('[data-home-rt]');
+    const rtTitle = document.querySelector<HTMLElement>('#home-rt-title');
+    const rtPlaceCount = document.querySelector<HTMLElement>('#home-rt-place-count');
+    const rtPlaceList = document.querySelector<HTMLElement>('#home-rt-place-list');
+    const dateValue = (value: any) => value?.toDate instanceof Function ? value.toDate() : typeof value === 'string' ? new Date(value) : value?.seconds ? new Date(value.seconds * 1000) : null;
+    let publishedNews: any[] = [];
+    let mapPlaces: any[] = [];
+    const selectedRt = () => document.querySelector<HTMLButtonElement>('[data-home-rt].active')?.dataset.homeRt || 'RT 01';
+    const renderRt = () => {
+      const region = selectedRt();
+      if (rtTitle) rtTitle.textContent = region;
+      const places = mapPlaces.filter((place) => String(place.regionCode || place.rt || '') === region);
+      if (rtPlaceCount) rtPlaceCount.textContent = String(places.length);
+      if (!rtPlaceList) return;
+      rtPlaceList.replaceChildren();
+      for (const place of places) {
+        const row = document.createElement('a'); row.className = 'home-rt-place';
+        const url = String(place.mapUrl || ''); row.href = /^https:\/\//i.test(url) ? url : '/penduduk/#peta';
+        if (/^https:\/\//i.test(url)) { row.target = '_blank'; row.rel = 'noopener noreferrer'; }
+        const name = document.createElement('strong'); name.textContent = String(place.title || place.name || 'Tempat umum');
+        const category = document.createElement('span'); category.textContent = String(place.category || region);
+        const arrow = document.createElement('span'); arrow.textContent = '→'; row.append(name, category, arrow); rtPlaceList.append(row);
+      }
+    };
+    rtTabs.forEach((button) => button.addEventListener('click', () => {
+      rtTabs.forEach((tab) => { const active = tab === button; tab.classList.toggle('active', active); tab.setAttribute('aria-pressed', String(active)); });
+      renderRt();
+    }));
+    if (firebaseReady) {
       try {
         const [{ db }, { collection, getDocs, query, where }] = await Promise.all([import('../lib/firebase-public-db'), import('firebase/firestore/lite')]);
         if (!db) throw new Error('Firebase belum aktif.');
-        const result = await getDocs(query(collection(db, 'news'), where('status', '==', 'published')));
-        const items = result.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''))).slice(0, 3);
-        if (items.length) {
-          for (const item of items) {
-            const link = document.createElement('a'); link.className = 'content-row'; link.href = `/berita/${String(item.slug || item.id)}/`;
-            const title = document.createElement('strong'); title.textContent = String(item.title || 'Kabar dusun');
-            const category = document.createElement('span'); category.textContent = String(item.category || 'Informasi');
-            link.append(title, category); newsList.append(link);
-          }
-          newsSection.hidden = false;
+        const [newsResult, placesResult] = await Promise.all([
+          getDocs(query(collection(db, 'news'), where('status', '==', 'published'))),
+          getDocs(query(collection(db, 'mapPlaces'), where('status', '==', 'published'))),
+        ]);
+        publishedNews = newsResult.docs.map((doc) => ({ id: doc.id, ...doc.data() })).sort((a, b) => (dateValue(b.publishedAt)?.getTime() || 0) - (dateValue(a.publishedAt)?.getTime() || 0)).slice(0, 3);
+        mapPlaces = placesResult.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+        renderRt();
+        if (newsResults) for (const item of publishedNews) {
+          const row = document.createElement('a'); row.className = 'home-news-row'; row.href = `/berita/${String(item.slug || item.id)}/`;
+          if (item.image?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(item.image.url), 360); image.alt = String(item.image.alt || item.title || 'Foto kabar dusun'); image.loading = 'lazy'; row.append(image); }
+          const content = document.createElement('span'); content.className = 'home-news-row-copy';
+          const title = document.createElement('strong'); title.textContent = String(item.title || 'Kabar dusun');
+          const meta = document.createElement('span'); const date = dateValue(item.publishedAt); meta.textContent = [item.category || 'Informasi', date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
+          content.append(title, meta); row.append(content); newsResults.append(row);
         }
-      } catch { /* Kabar tetap kosong jika data publik belum tersedia. */ }
+      } catch { /* Bagian Kabar dan isi RT tetap kosong sampai data publik tersedia. */ }
     }
     const hero = document.querySelector<HTMLElement>('.hero');
     const desktopMotion = window.matchMedia('(min-width: 921px) and (prefers-reduced-motion: no-preference)');
     if (hero && desktopMotion.matches) {
       let queued = false;
-      const updateParallax = () => {
-        if (!queued) {
-          queued = true;
-          requestAnimationFrame(() => {
-            const rect = hero.getBoundingClientRect();
-            if (rect.bottom > 0 && rect.top < window.innerHeight) {
-              const offset = Math.max(-24, Math.min(24, (window.scrollY - hero.offsetTop) * -.08));
-              hero.style.setProperty('--hero-parallax', `${offset}px`);
-            }
-            queued = false;
-          });
-        }
-      };
-      window.addEventListener('scroll', updateParallax, { passive: true });
+      window.addEventListener('scroll', () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          const rect = hero.getBoundingClientRect();
+          if (rect.bottom > 0 && rect.top < window.innerHeight) hero.style.setProperty('--hero-parallax', `${Math.max(-24, Math.min(24, (window.scrollY - hero.offsetTop) * -.08))}px`);
+          queued = false;
+        });
+      }, { passive: true });
     }
   </script>
 </SiteLayout>
