@@ -1,7 +1,9 @@
 node_modules/
 dist/
-dist-netlify/
+.wrangler/
+.dev.vars
 .netlify/
+dist-netlify/
 .tmp/
 .astro/
 .env

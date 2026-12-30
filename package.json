@@ -9,12 +9,16 @@
   "scripts": {
     "dev": "astro dev --host 0.0.0.0",
     "build": "astro build",
-    "preview": "astro preview --host 0.0.0.0"
+    "preview": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
-    "@astrojs/netlify": "^6.6.4",
     "@imagekit/nodejs": "^7.15.0",
     "astro": "5.16.0",
     "firebase": "12.19.0"
+  },
+  "devDependencies": {
+    "@astrojs/cloudflare": "^12.6.7",
+    "wrangler": "^4.14.1"
   }
 }

@@ -1,9 +1,9 @@
 import { defineConfig } from 'astro/config';
-import netlify from '@astrojs/netlify';
+import cloudflare from '@astrojs/cloudflare';
 
 export default defineConfig({
   output: 'server',
-  outDir: './dist-netlify',
+  outDir: './dist',
   site: process.env.PUBLIC_SITE_URL || 'https://ngalangombo.id',
-  adapter: netlify({ imageCDN: false, cacheOnDemandPages: false }),
+  adapter: cloudflare({ imageService: 'passthrough' }),
 });
