@@ -26,12 +26,16 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
             const category = document.createElement('span'); category.className = 'eyebrow'; category.textContent = item.category || 'UMKM warga';
             const heading = document.createElement('h2'); heading.textContent = item.title || item.name || 'Usaha warga';
             const summary = document.createElement('p'); summary.textContent = item.summary || '';
-            const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'text-link'; toggle.textContent = 'Lihat keterangan'; toggle.setAttribute('aria-expanded','false');
-            const detail = document.createElement('p'); detail.hidden = true; detail.textContent = item.body || item.description || '';
-            toggle.addEventListener('click', () => { detail.hidden = !detail.hidden; toggle.setAttribute('aria-expanded', String(!detail.hidden)); toggle.textContent = detail.hidden ? 'Lihat keterangan' : 'Tutup keterangan'; });
+            const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'umkm-toggle'; toggle.textContent = 'Lihat keterangan +'; toggle.setAttribute('aria-expanded','false');
+            const detail = document.createElement('div'); detail.className = 'umkm-detail'; detail.inert = true;
+            const detailInner = document.createElement('div'); detailInner.className = 'umkm-detail-inner';
+            const detailText = document.createElement('p'); detailText.textContent = item.body || item.description || '';
+            if (detailText.textContent) detailInner.append(detailText);
+            if (item.publicContact) { const contact = document.createElement('a'); contact.className = 'pill-link'; contact.href = `https://wa.me/${String(item.publicContact).replace(/\D/g, '')}`; contact.textContent = 'Hubungi lewat WhatsApp'; contact.rel = 'noopener noreferrer'; detailInner.append(contact); }
+            if (item.mapUrl && /^https:\/\//i.test(String(item.mapUrl))) { const location = document.createElement('a'); location.className = 'pill-link'; location.href = String(item.mapUrl); location.textContent = 'Lihat lokasi di Google Maps ↗'; location.target = '_blank'; location.rel = 'noopener noreferrer'; detailInner.append(location); }
+            detail.append(detailInner);
+            toggle.addEventListener('click', () => { const expanded = toggle.getAttribute('aria-expanded') === 'true'; toggle.setAttribute('aria-expanded', String(!expanded)); detail.classList.toggle('is-open', !expanded); detail.inert = expanded; toggle.textContent = expanded ? 'Lihat keterangan +' : 'Tutup keterangan −'; });
             body.append(category, heading, summary, toggle, detail);
-            if (item.publicContact) { const contact = document.createElement('a'); contact.className = 'pill-link'; contact.href = `https://wa.me/${String(item.publicContact).replace(/\D/g, '')}`; contact.textContent = 'Hubungi lewat WhatsApp'; contact.rel = 'noopener noreferrer'; body.append(contact); }
-            if (item.mapUrl && /^https:\/\//i.test(String(item.mapUrl))) { const location = document.createElement('a'); location.className = 'pill-link'; location.href = String(item.mapUrl); location.textContent = 'Lihat lokasi di Google Maps ↗'; location.target = '_blank'; location.rel = 'noopener noreferrer'; body.append(location); }
             card.append(image, body); grid.append(card);
           }
         }

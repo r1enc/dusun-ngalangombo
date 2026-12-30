@@ -29,4 +29,25 @@ import { site } from '../data/site';
   <section class="section-wrap" aria-labelledby="kabar-preview"><div class="two-col"><div><span class="eyebrow">[ KABAR DUSUN ]</span><h2 class="section-lead" id="kabar-preview">Warga mendapat kabar dari satu ruang informasi yang mudah dibuka.</h2><p>Pengumuman dan catatan kegiatan warga akan dimuat setelah diverifikasi pengurus.</p><a class="pill-link" href="/berita/">Semua kabar <span aria-hidden="true">→</span></a></div><div class="empty-state"><span class="empty-icon" aria-hidden="true">✳</span><h3>Belum ada kabar</h3><p>Kabar kegiatan Dusun Ngalangombo akan tampil di sini setelah diterbitkan.</p></div></div></section>
   <MapPanel />
   <section class="section-wrap" aria-labelledby="umkm-home-title"><div class="feature-card"><div class="feature-card-copy"><span class="eyebrow">[ USAHA WARGA ]</span><h2 id="umkm-home-title">Karya dan jasa Ngalangombo</h2><p>Kenali usaha lokal dan hubungi pemiliknya lewat informasi yang sudah disetujui untuk dipublikasikan.</p><a class="pill-link" href="/umkm/">Lihat UMKM <span aria-hidden="true">→</span></a></div><div class="feature-card-art" role="img" aria-label="Ilustrasi suasana alam Ngalangombo"></div></div></section>
+  <script>
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const desktopMotion = window.matchMedia('(min-width: 921px) and (prefers-reduced-motion: no-preference)');
+    if (hero && desktopMotion.matches) {
+      let queued = false;
+      const updateParallax = () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(() => {
+            const rect = hero.getBoundingClientRect();
+            if (rect.bottom > 0 && rect.top < window.innerHeight) {
+              const offset = Math.max(-24, Math.min(24, (window.scrollY - hero.offsetTop) * -.08));
+              hero.style.setProperty('--hero-parallax', `${offset}px`);
+            }
+            queued = false;
+          });
+        }
+      };
+      window.addEventListener('scroll', updateParallax, { passive: true });
+    }
+  </script>
 </SiteLayout>
