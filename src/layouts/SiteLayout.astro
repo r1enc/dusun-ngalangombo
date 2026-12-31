@@ -26,7 +26,7 @@ const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : A
     <link rel="icon" type="image/png" sizes="128x119" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=Ballet&family=Outfit:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Italianno&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="Ngalangombo" />
@@ -58,7 +58,7 @@ const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : A
     <main id="isi"><slot /></main>
     <footer class="site-footer">
       <div class="footer-contact-block">
-        <h2>Mampir ke <em>Ngalangombo,</em><br />kapan saja.</h2>
+        <h2>Mampir ke <em class="script-accent">Ngalangombo,</em><br />kapan saja.</h2>
         <a class="footer-contact-button" href="/kontak/">Lihat kontak <span aria-hidden="true">→</span></a>
       </div>
       <div class="footer-main">
