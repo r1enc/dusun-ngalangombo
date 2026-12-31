@@ -1248,3 +1248,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025e
  .hero-copy h1 { max-width:520px; font-size:clamp(45px,12vw,60px); line-height:.96; }
  .hero-copy .hero-subtitle { font-size:18px; }
 }
+
+/* Site-wide scrollbar colors: warm paper track and deep olive thumb. */
+html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: #f4f1e6; }
+*::-webkit-scrollbar-thumb { min-height: 36px; border: 2px solid #f4f1e6; border-radius: 999px; background: #52634e; }
+*::-webkit-scrollbar-thumb:hover { background: #183428; }
+*::-webkit-scrollbar-corner { background: #f4f1e6; }
