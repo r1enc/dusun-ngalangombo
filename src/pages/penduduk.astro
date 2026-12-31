@@ -2,9 +2,9 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import MapPanel from '../components/MapPanel.astro';
 ---
-<SiteLayout title="Data Penduduk Ngalangombo | Informasi Wilayah RT" description="Informasi publik wilayah dan data agregat warga Dusun Ngalangombo.">
+<SiteLayout title="Data Penduduk Ngalangombo | Informasi Wilayah RT" description="Informasi publik wilayah dan data agregat warga Dukuh Ngalangombo.">
   <header class="page-hero population-hero"><span class="eyebrow">[ DATA PENDUDUK ]</span><h1>Ngalangombo <em>dalam angka</em></h1><p>Hanya angka. Website ini tidak menyimpan nama, NIK, atau data pribadi warga.</p></header>
-  <section class="page-content population-empty"><div class="empty-state"><span class="empty-icon" aria-hidden="true">✳</span><h2>Data penduduk belum diisi.</h2><p>Jumlah warga per RT akan tampil di sini setelah dicatat pengurus dusun.</p><a class="pill-link" href="/">Kembali ke beranda <span aria-hidden="true">→</span></a></div></section>
+  <section class="page-content population-empty"><div class="empty-state"><span class="empty-icon" aria-hidden="true">✳</span><h2>Data penduduk belum diisi.</h2><p>Jumlah warga per RT akan tampil di sini setelah dicatat pengurus dukuh.</p><a class="pill-link" href="/">Kembali ke beranda <span aria-hidden="true">→</span></a></div></section>
   <section class="page-content population-map-intro"><span class="eyebrow">[ PETA WILAYAH RT ]</span><h2>Di mana tiap RT</h2><p>Pilih wilayah RT pada peta untuk menyorot wilayahnya.</p></section><MapPanel heading={false} />
   <section class="emergency-section"><div class="emergency-heading"><span class="eyebrow">[ DARURAT ]</span><h2>Nomor darurat</h2><p>Hubungi layanan darurat melalui nomor berikut.</p></div><div class="emergency-grid"><a href="tel:112"><strong>112</strong><span>Darurat umum</span></a><a href="tel:110"><strong>110</strong><span>Polisi</span></a><a href="tel:113"><strong>113</strong><span>Pemadam kebakaran</span></a><a href="tel:119"><strong>119</strong><span>Ambulans</span></a></div></section>
 </SiteLayout>

@@ -3,12 +3,12 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import MapPanel from '../components/MapPanel.astro';
 import { regions, site } from '../data/site';
 ---
-<SiteLayout title="Padukuhan Ngalangombo" description="Kenali Padukuhan Ngalangombo, wilayah, berita warga, usaha lokal, dan lokasi fasilitas dusun.">
+<SiteLayout title="Padukuhan Ngalangombo" description="Kenali Padukuhan Ngalangombo, wilayah, berita warga, usaha lokal, dan lokasi fasilitas dukuh.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org', '@type': 'WebSite', name: 'Padukuhan Ngalangombo', alternateName: 'Ngalangombo',
-    url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id', inLanguage: 'id-ID',
+    url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.my.id', inLanguage: 'id-ID',
     description: 'Informasi wilayah, berita, usaha warga, dan kehidupan Padukuhan Ngalangombo.',
-    publisher: { '@type': 'Organization', name: 'Padukuhan Ngalangombo', url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id', logo: new URL('/images/ngalangombo-logo.webp', import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id').toString(), address: { '@type': 'PostalAddress', addressLocality: 'Dadapayu, Semanu', addressRegion: 'Daerah Istimewa Yogyakarta', addressCountry: 'ID' } },
+    publisher: { '@type': 'Organization', name: 'Padukuhan Ngalangombo', url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.my.id', logo: new URL('/images/ngalangombo-logo.webp', import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.my.id').toString(), address: { '@type': 'PostalAddress', addressLocality: 'Dadapayu, Semanu', addressRegion: 'Daerah Istimewa Yogyakarta', addressCountry: 'ID' } },
   }).replace(/</g, '\\u003c')} />
 
   <section class="hero" aria-labelledby="hero-title">
@@ -21,8 +21,8 @@ import { regions, site } from '../data/site';
   <section class="section-wrap dark home-about" aria-labelledby="tentang-title">
     <div class="section-inner about-grid">
       <div class="about-copy">
-        <span class="eyebrow">[ TENTANG DUSUN ]</span>
-        <h2 id="tentang-title">Empat RT di satu dusun di Kalurahan Dadapayu, Kapanewon Semanu, Kabupaten Gunung Kidul — masing-masing dengan ladang, keluarga, dan ceritanya sendiri.</h2>
+        <span class="eyebrow">[ TENTANG DUKUH ]</span>
+        <h2 id="tentang-title">Empat RT di satu dukuh di Kalurahan Dadapayu, Kapanewon Semanu, Kabupaten Gunung Kidul — masing-masing dengan ladang, keluarga, dan ceritanya sendiri.</h2>
         <p>{site.intro} <em>Supaya siapa pun bisa mengenal Ngalangombo, bahkan dari jauh.</em></p>
         <div class="about-stat"><strong>4</strong><span>WILAYAH<br />RT</span></div>
         <a class="outline-link" href="/penduduk/">Data penduduk <span aria-hidden="true">→</span></a>
@@ -43,10 +43,10 @@ import { regions, site } from '../data/site';
     </div>
   </section>
 
-  <section class="home-rt-experience" aria-label="Jelajah dusun dan informasi wilayah RT">
+  <section class="home-rt-experience" aria-label="Jelajah dukuh dan informasi wilayah RT">
   <section class="home-explore section-wrap" aria-labelledby="explore-title">
-    <span class="eyebrow">[ JELAJAHI DUSUN ]</span>
-    <div class="section-heading"><h2 id="explore-title">Empat RT, satu dusun.</h2><p>Pilih wilayah untuk melihat informasi setiap RT.</p></div>
+    <span class="eyebrow">[ JELAJAHI DUKUH ]</span>
+    <div class="section-heading"><h2 id="explore-title">Empat RT, satu dukuh.</h2><p>Pilih wilayah untuk melihat informasi setiap RT.</p></div>
     <div class="home-rt-tabs" role="group" aria-label="Pilih wilayah RT">
       {regions.map((region, index) => <button type="button" class:list={{ active: index === 0 }} data-home-rt={region.code} aria-pressed={index === 0}><i style={`--rt-color:${region.color}`}></i>{region.code}</button>)}
     </div>
@@ -66,7 +66,7 @@ import { regions, site } from '../data/site';
 
   <section class="home-news section-wrap" id="home-news" aria-labelledby="home-news-title">
     <div class="home-news-layout">
-      <div class="home-news-intro"><span class="eyebrow">[ BERITA DUSUN ]</span><h2 class="section-lead" id="home-news-title">Warga tak perlu menunggu berita dari mulut ke mulut. Pengumuman dan kegiatan tampil di satu tempat.</h2><a class="pill-link" href="/berita/">Semua berita <span aria-hidden="true">→</span></a></div>
+      <div class="home-news-intro"><span class="eyebrow">[ BERITA DUKUH ]</span><h2 class="section-lead" id="home-news-title">Warga tak perlu menunggu berita dari mulut ke mulut. Pengumuman dan kegiatan tampil di satu tempat.</h2><a class="pill-link" href="/berita/">Semua berita <span aria-hidden="true">→</span></a></div>
       <div class="home-news-results" id="home-news-results" aria-live="polite"></div>
     </div>
   </section>
@@ -121,9 +121,9 @@ import { regions, site } from '../data/site';
           const row = document.createElement('a'); row.className = `home-news-row${index === 0 ? ' is-featured' : ''}`; row.href = `/berita/${encodeURIComponent(String(item.slug || item.id))}/`;
           const photos = Array.isArray(item.images) && item.images.length ? item.images : item.image?.url ? [item.image] : [];
           if (photos.length > 1) { const image = document.createElement('div'); image.className = 'home-news-row-image'; mountPhotoCarousel(image, photos, 520); row.append(image); }
-          else if (photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(photos[0].url), 360); image.alt = String(photos[0].alt || item.title || 'Foto berita dusun'); image.loading = 'lazy'; row.append(image); }
+          else if (photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(photos[0].url), 360); image.alt = String(photos[0].alt || item.title || 'Foto berita dukuh'); image.loading = 'lazy'; row.append(image); }
           const content = document.createElement('span'); content.className = 'home-news-row-copy';
-          const title = document.createElement('strong'); title.textContent = String(item.title || 'Berita dusun');
+          const title = document.createElement('strong'); title.textContent = String(item.title || 'Berita dukuh');
           const meta = document.createElement('span'); const date = dateValue(item.publishedAt); meta.textContent = [item.category || 'Informasi', date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
           content.append(title, meta); row.append(content); newsResults.append(row);
         }

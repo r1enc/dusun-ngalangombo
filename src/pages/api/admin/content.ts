@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { firestoreCreate, firestoreErrorResponse, firestoreList, firestoreUpdate } from '../../../lib/firebase/firestoreRest';
+import { firestoreCreate, firestoreDelete, firestoreErrorResponse, firestoreList, firestoreUpdate } from '../../../lib/firebase/firestoreRest';
 import { verifyAdminSession } from '../../../lib/firebase/verifyAdmin';
 
 const collections = new Set(['news', 'umkm', 'galleryAlbums', 'mapPlaces']);
@@ -72,13 +72,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
     if (status === 'published') data.publishedAt = now;
     if (collectionName === 'mapPlaces') {
       if (!['RT 01', 'RT 02', 'RT 03', 'RT 04'].includes(category)) return Response.json({ error: 'Pilih wilayah RT untuk tempat ini.' }, { status: 400 });
-      if (typeof body.mapUrl !== 'string') return Response.json({ error: 'Tautan Google Maps wajib diisi.' }, { status: 400 });
-      try {
-        const url = new URL(body.mapUrl);
-        const mapsHost = url.hostname === 'maps.app.goo.gl' || url.hostname === 'maps.google.com' || /^www\.google\.[a-z.]+$/.test(url.hostname) && url.pathname.startsWith('/maps');
-        if (url.protocol !== 'https:' || !mapsHost) throw new Error();
-        data.mapUrl = url.toString();
-      } catch { return Response.json({ error: 'Gunakan tautan Google Maps HTTPS yang valid.' }, { status: 400 }); }
       data.category = category;
       data.regionCode = category;
       data.summary = summary;
@@ -108,8 +101,43 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
     const collectionName = String(body.collection || '');
     const id = String(body.id || '');
     if (!collections.has(collectionName) || !id) return Response.json({ error: 'Collection dan ID dokumen wajib diisi.' }, { status: 400 });
+    const now = new Date().toISOString();
+    if (body.action === 'delete') {
+      await firestoreDelete(request, auth.admin, collectionName, id);
+      return Response.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
+    }
+    if (body.action === 'edit') {
+      const title = String(body.title || '').trim();
+      const slug = String(body.slug || '').trim().toLowerCase();
+      if (!title || title.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) return Response.json({ error: 'Judul atau alamat halaman tidak valid.' }, { status: 400 });
+      const data: Record<string, unknown> = { title, name: title, slug, status: body.status === 'published' ? 'published' : 'draft', updatedAt: now, updatedBy: auth.admin.uid };
+      const category = String(body.category || '').trim().slice(0, 80);
+      data.category = collectionName === 'mapPlaces' ? category : category || (collectionName === 'umkm' ? 'Usaha warga' : 'Informasi');
+      if (collectionName === 'mapPlaces' && !['RT 01', 'RT 02', 'RT 03', 'RT 04'].includes(category)) return Response.json({ error: 'Pilih wilayah RT untuk tempat ini.' }, { status: 400 });
+      data.summary = String(body.summary || '').trim().slice(0, 300);
+      data.body = String(body.body || '').trim().slice(0, 12000);
+      if (collectionName === 'galleryAlbums' && typeof body.eventDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.eventDate)) data.eventDate = body.eventDate;
+      if (collectionName === 'mapPlaces') {
+        const xPct = Number(body.xPct); const yPct = Number(body.yPct);
+        if (!Number.isFinite(xPct) || !Number.isFinite(yPct) || xPct < 0 || xPct > 100 || yPct < 0 || yPct > 100) return Response.json({ error: 'Pilih posisi penanda di dalam peta.' }, { status: 400 });
+        data.regionCode = category; data.xPct = xPct; data.yPct = yPct;
+      }
+      if (collectionName === 'umkm') {
+        const rawItems = Array.isArray(body.menuItems) ? body.menuItems.slice(0, 100) : [];
+        data.menuItems = rawItems.map((item: any) => ({ name: String(item?.name || '').trim().slice(0, 100), price: Number(item?.price) })).filter((item: { name: string; price: number }) => item.name && Number.isFinite(item.price) && item.price >= 0);
+        if (typeof body.publicContact === 'string') data.publicContact = body.publicContact.replace(/\D/g, '').slice(0, 20);
+        if (typeof body.mapUrl === 'string') data.mapUrl = body.mapUrl;
+      }
+      const rawImages = Array.isArray(body.images) ? body.images.slice(0, 12) : [];
+      if (rawImages.length) {
+        const images = rawImages.filter((photo: any) => photo && typeof photo.url === 'string' && /^https:\/\//i.test(photo.url)).map((photo: any) => ({ fileId: String(photo.fileId || ''), url: photo.url, width: Number(photo.width) || 0, height: Number(photo.height) || 0, alt: String(photo.alt || '').slice(0, 180) }));
+        data.images = images; data.image = images[0];
+      }
+      await firestoreUpdate(request, auth.admin, collectionName, id, data);
+      return Response.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
+    }
     const status = body.status === 'published' ? 'published' : 'archived';
-    await firestoreUpdate(request, auth.admin, collectionName, id, { status, updatedAt: new Date().toISOString(), updatedBy: auth.admin.uid });
+    await firestoreUpdate(request, auth.admin, collectionName, id, { status, updatedAt: now, updatedBy: auth.admin.uid });
     return Response.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) { return firestoreErrorResponse(error); }
 };

@@ -1,9 +1,9 @@
 export const site = {
-  name: 'Dusun Ngalangombo',
+  name: 'Dukuh Ngalangombo',
   brand: 'ngalangombo',
-  tagline: 'Satu dusun, banyak cerita.',
+  tagline: 'Satu dukuh, banyak cerita.',
   address: 'Kalurahan Dadapayu, Kapanewon Semanu, Kabupaten Gunung Kidul',
-  intro: 'Ruang informasi warga dan siapa pun yang ingin mengenal Dusun Ngalangombo.',
+  intro: 'Ruang informasi warga dan siapa pun yang ingin mengenal Dukuh Ngalangombo.',
 };
 
 export const navigation = [

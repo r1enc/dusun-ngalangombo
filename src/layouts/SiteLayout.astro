@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { title, description, image = '/images/og-ngalangombo.svg', noindex = false, type = 'website', publishedTime, modifiedTime } = Astro.props;
-const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id';
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.my.id';
 const canonical = new URL(Astro.url.pathname, siteUrl).toString();
 const isActive = (href: string) => href === '/' ? Astro.url.pathname === '/' : Astro.url.pathname.startsWith(href);
 const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();

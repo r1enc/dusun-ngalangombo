@@ -1,8 +1,8 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 ---
-<SiteLayout title="Berita Ngalangombo | Kegiatan dan Pengumuman Warga" description="Baca berita, pengumuman, dan catatan kegiatan Dusun Ngalangombo.">
-  <header class="page-hero news-hero"><span class="eyebrow">[ BERITA DUSUN ]</span><h1>Berita <em>dari</em> dusun</h1><p>Cerita dan catatan kegiatan warga Ngalangombo.</p></header>
+<SiteLayout title="Berita Ngalangombo | Kegiatan dan Pengumuman Warga" description="Baca berita, pengumuman, dan catatan kegiatan Dukuh Ngalangombo.">
+  <header class="page-hero news-hero"><span class="eyebrow">[ BERITA DUKUH ]</span><h1>Berita <em>dari</em> dukuh</h1><p>Cerita dan catatan kegiatan warga Ngalangombo.</p></header>
   <section class="page-content news-content"><article class="news-feature" id="news-feature" hidden></article><article class="news-detail-view" id="news-detail-view" hidden></article><div id="news-listing"><form class="news-search" id="news-search"><label class="sr-only" for="news-query">Cari berita</label><input id="news-query" type="search" name="query" placeholder="Cari berita…" /><button type="submit">Cari</button></form><div class="filter-row" id="news-categories" aria-label="Kategori berita"><button class="filter-chip active" type="button" data-category="all">Semua</button></div><div class="news-list" id="news-grid"></div><div class="empty-state" id="news-empty"><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada berita.</h2><p>Pengumuman dan cerita kegiatan akan tampil setelah diterbitkan pengurus.</p></div></div></section>
   <script>
     import { firebaseReady } from '../../lib/firebase';
@@ -36,7 +36,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
         const drawImage = (target: HTMLElement, item: any, width: number) => {
           const photos = Array.isArray(item.images) && item.images.length ? item.images : item.image?.url ? [item.image] : [];
           if (photos.length > 1) { const carousel = document.createElement('div'); carousel.className = 'photo-carousel news-image-carousel'; mountPhotoCarousel(carousel, photos, width); target.append(carousel); return; }
-          if (photos[0]?.url) { const photo = document.createElement('img'); photo.src = optimizedImageUrl(photos[0].url, width); photo.alt = photos[0].alt || item.title || 'Foto kegiatan dusun'; photo.loading = 'lazy'; target.append(photo); }
+          if (photos[0]?.url) { const photo = document.createElement('img'); photo.src = optimizedImageUrl(photos[0].url, width); photo.alt = photos[0].alt || item.title || 'Foto kegiatan dukuh'; photo.loading = 'lazy'; target.append(photo); }
         };
         const first = filtered[0];
         if (featured) {
@@ -45,14 +45,14 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
           const body = document.createElement('div'); body.className = 'news-feature-copy';
           const date = dateValue(first.publishedAt);
           const meta = document.createElement('span'); meta.className = 'news-feature-meta'; meta.textContent = `${first.category || 'Informasi'}${date && !Number.isNaN(date.getTime()) ? ` · ${date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}` : ''}`;
-          const title = document.createElement('strong'); title.textContent = first.title || 'Berita dusun'; body.append(meta, title); card.append(image, body); featured.append(card); featured.hidden = false;
+          const title = document.createElement('strong'); title.textContent = first.title || 'Berita dukuh'; body.append(meta, title); card.append(image, body); featured.append(card); featured.hidden = false;
         }
         for (const item of filtered.slice(1)) {
           const card = document.createElement('a'); card.className = 'news-list-row'; card.href = `/berita/${encodeURIComponent(String(item.slug || item.id))}/`;
           const body = document.createElement('span'); body.className = 'news-list-copy';
             const publishedDate = dateValue(item.publishedAt);
           const meta = document.createElement('span'); meta.textContent = `${publishedDate && !Number.isNaN(publishedDate.getTime()) ? publishedDate.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : ''} · ${item.category || 'Informasi'}`;
-            const heading = document.createElement('h2'); heading.textContent = item.title || 'Berita dusun';
+            const heading = document.createElement('h2'); heading.textContent = item.title || 'Berita dukuh';
           body.append(meta, heading); drawImage(card, item, 440); card.append(body); grid.append(card);
           }
         };
@@ -66,12 +66,12 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
           if (featured) featured.hidden = true;
           const back = document.createElement('a'); back.className = 'text-link'; back.href = '/berita/'; back.textContent = '← Kembali ke berita';
           const meta = document.createElement('span'); meta.className = 'eyebrow'; const date = dateValue(article.publishedAt); meta.textContent = `${article.category || 'Informasi'}${date && !Number.isNaN(date.getTime()) ? ` · ${date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}` : ''}`;
-          const title = document.createElement('h2'); title.textContent = article.title || 'Berita dusun';
+          const title = document.createElement('h2'); title.textContent = article.title || 'Berita dukuh';
           const summary = document.createElement('p'); summary.className = 'news-detail-summary'; summary.textContent = article.summary || '';
           detailView.append(back);
           const photos = Array.isArray(article.images) && article.images.length ? article.images : article.image?.url ? [article.image] : [];
           if (photos.length > 1) { const image = document.createElement('div'); image.className = 'news-detail-image news-photo-gallery'; mountPhotoGallery(image, photos, 1400, article.title || 'Foto berita'); detailView.append(image); }
-          else if (photos[0]?.url) { const image = document.createElement('img'); image.className = 'news-detail-image'; image.src = optimizedImageUrl(photos[0].url, 1400); image.alt = photos[0].alt || article.title || 'Foto kegiatan dusun'; detailView.append(image); }
+          else if (photos[0]?.url) { const image = document.createElement('img'); image.className = 'news-detail-image'; image.src = optimizedImageUrl(photos[0].url, 1400); image.alt = photos[0].alt || article.title || 'Foto kegiatan dukuh'; detailView.append(image); }
           detailView.append(meta, title, summary);
           const body = document.createElement('div'); body.className = 'news-detail-body'; body.textContent = article.body || '';
           detailView.append(body); detailView.hidden = false;

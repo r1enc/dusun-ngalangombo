@@ -24,14 +24,14 @@ const updatedAt = toDate(article?.updatedAt) || publishedAt;
 const validPublishedAt = publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt : null;
 const validUpdatedAt = updatedAt && !Number.isNaN(updatedAt.getTime()) ? updatedAt : validPublishedAt;
 const dateText = validPublishedAt ? validPublishedAt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-const pageUrl = new URL(Astro.url.pathname, import.meta.env.PUBLIC_SITE_URL || Astro.url.origin).toString();
+const pageUrl = new URL(Astro.url.pathname, import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.my.id').toString();
 const articleSchema = article ? {
   '@context': 'https://schema.org', '@type': 'NewsArticle', headline: article.title, description,
   datePublished: validPublishedAt?.toISOString(), dateModified: validUpdatedAt?.toISOString(),
   mainEntityOfPage: pageUrl, image: validPhotos.map((photo: any) => photo.url), articleBody: article.body || undefined,
   author: { '@type': 'Organization', name: 'Pengurus Padukuhan Ngalangombo' },
   publisher: { '@type': 'Organization', name: 'Padukuhan Ngalangombo', logo: { '@type': 'ImageObject', url: new URL('/favicon.png', pageUrl).toString() } },
-  articleSection: article.category || 'Berita dusun', inLanguage: 'id-ID',
+  articleSection: article.category || 'Berita dukuh', inLanguage: 'id-ID',
 } : null;
 const breadcrumbSchema = article ? {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -45,9 +45,9 @@ const breadcrumbSchema = article ? {
   {article ? <article class="page-content narrow news-article-page">
     <a class="text-link" href="/berita/">← Kembali ke berita</a>
     <header class="page-hero">
-      <span class="eyebrow">{article.category || 'Berita dusun'}</span>
+      <span class="eyebrow">{article.category || 'Berita dukuh'}</span>
       <h1>{article.title}</h1>
-      {dateText && <div class="detail-meta">{dateText} · ditulis oleh Pengurus Dusun</div>}
+      {dateText && <div class="detail-meta">{dateText} · ditulis oleh Pengurus Dukuh</div>}
       {article.summary && <p>{article.summary}</p>}
     </header>
     {validPhotos.length > 1 ? <div class="news-photo-gallery news-detail-image" data-news-gallery data-photos={JSON.stringify(validPhotos)} data-fallback-alt={article.title}>
