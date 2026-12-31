@@ -82,6 +82,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
       data.category = category;
       data.regionCode = category;
       data.summary = summary;
+      const xPct = Number(body.xPct);
+      const yPct = Number(body.yPct);
+      if (!Number.isFinite(xPct) || !Number.isFinite(yPct) || xPct < 0 || xPct > 100 || yPct < 0 || yPct > 100) {
+        return Response.json({ error: 'Pilih posisi penanda di dalam peta.' }, { status: 400 });
+      }
+      data.xPct = xPct;
+      data.yPct = yPct;
     }
     if (body.image && typeof body.image === 'object' && typeof body.image.url === 'string' && typeof body.image.alt === 'string') {
       data.image = { fileId: String(body.image.fileId || ''), url: body.image.url, width: Number(body.image.width) || 0, height: Number(body.image.height) || 0, alt: body.image.alt.slice(0, 180) };

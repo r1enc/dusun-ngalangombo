@@ -1,5 +1,6 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import MapPanel from '../../components/MapPanel.astro';
 ---
 <AdminLayout title="Dasbor pengurus">
   <section class="admin-dashboard-intro">
@@ -47,6 +48,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <label for="place-summary">Keterangan tempat</label><textarea id="place-summary" name="summary" rows="3" maxlength="300" placeholder="Contoh: balai dusun, tempat ibadah, fasilitas umum"></textarea>
         <label for="place-map">Tautan Google Maps</label><input id="place-map" name="mapUrl" type="url" required placeholder="Tempel tautan Google Maps tempat ini" />
         <p class="field-hint">Di Google Maps, buka tempat → Bagikan → Salin link, lalu tempel di sini.</p>
+        <fieldset class="admin-map-position"><legend>Letak penanda di peta</legend><p class="field-hint">Ketuk lokasi tempat pada peta. Pilih wilayah RT dulu agar petanya mendekat.</p><input id="place-x" name="xPct" type="hidden" /><input id="place-y" name="yPct" type="hidden" /><div class="admin-map-picker" id="place-map-picker"><MapPanel heading={false} /></div><div class="admin-map-position-footer"><span id="place-position-status" role="status">Belum memilih titik.</span><button id="place-position-clear" class="menu-remove-button" type="button">Hapus titik</button></div></fieldset>
       </div>
 
       <div class="content-fields content-media" data-for="news umkm galleryAlbums" data-shared="media">
@@ -76,6 +78,36 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const typeHint = document.querySelector<HTMLElement>('#type-hint');
     const menuRows = document.querySelector<HTMLElement>('#umkm-menu-rows');
     const addMenuButton = document.querySelector<HTMLButtonElement>('#umkm-menu-add');
+    const mapXField = document.querySelector<HTMLInputElement>('#place-x');
+    const mapYField = document.querySelector<HTMLInputElement>('#place-y');
+    const mapPicker = document.querySelector<HTMLElement>('#place-map-picker .map-visual');
+    const mapPickerSvg = mapPicker?.querySelector<SVGSVGElement>('.map-svg');
+    const mapPositionStatus = document.querySelector<HTMLElement>('#place-position-status');
+    const mapPositionClear = document.querySelector<HTMLButtonElement>('#place-position-clear');
+    const pickedMarker = document.createElement('span');
+    pickedMarker.className = 'admin-picked-marker'; pickedMarker.hidden = true; pickedMarker.setAttribute('aria-hidden', 'true');
+    mapPicker?.append(pickedMarker);
+    const paintPickedMarker = () => {
+      if (!mapXField?.value || !mapYField?.value || !mapPickerSvg) { pickedMarker.hidden = true; return; }
+      const view = mapPickerSvg.viewBox.baseVal;
+      const x = -180 + Number(mapXField.value) * 10;
+      const y = -25 + Number(mapYField.value) * 6.6;
+      pickedMarker.style.left = `${(x - view.x) / view.width * 100}%`;
+      pickedMarker.style.top = `${(y - view.y) / view.height * 100}%`;
+      pickedMarker.hidden = false;
+    };
+    mapPicker?.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('button') || !mapPickerSvg) return;
+      const matrix = mapPickerSvg.getScreenCTM(); if (!matrix) return;
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      mapXField!.value = String(Math.max(0, Math.min(100, (point.x + 180) / 10)));
+      mapYField!.value = String(Math.max(0, Math.min(100, (point.y + 25) / 6.6)));
+      paintPickedMarker();
+      if (mapPositionStatus) mapPositionStatus.textContent = `Titik dipilih · X ${Math.round(Number(mapXField!.value))}% · Y ${Math.round(Number(mapYField!.value))}%`;
+    });
+    mapPicker?.addEventListener('mapviewchange', paintPickedMarker);
+    mapPositionClear?.addEventListener('click', () => { if (mapXField) mapXField.value = ''; if (mapYField) mapYField.value = ''; paintPickedMarker(); if (mapPositionStatus) mapPositionStatus.textContent = 'Belum memilih titik.'; });
+    form?.addEventListener('reset', () => { requestAnimationFrame(() => { paintPickedMarker(); if (mapPositionStatus) mapPositionStatus.textContent = 'Belum memilih titik.'; }); });
     const addMenuRow = () => {
       if (!menuRows) return;
       const row = document.createElement('div'); row.className = 'umkm-menu-input-row';
@@ -161,6 +193,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (collection === 'umkm') {
         const names = values.getAll('menuName'); const prices = values.getAll('menuPrice');
         payload.menuItems = names.map((value, index) => { const rawPrice = String(prices[index] || '').trim(); return { name: String(value).trim(), price: rawPrice ? Number(rawPrice) : Number.NaN }; }).filter((item) => item.name && Number.isFinite(item.price) && item.price >= 0);
+      }
+      if (collection === 'mapPlaces') {
+        payload.xPct = Number(values.get('xPct'));
+        payload.yPct = Number(values.get('yPct'));
+        if (!Number.isFinite(payload.xPct) || !Number.isFinite(payload.yPct)) { saveMessage.textContent = 'Ketuk peta untuk memilih letak penanda.'; return; }
       }
       if (collection === 'mapPlaces' && !/^https:\/\/(maps\.app\.goo\.gl|www\.google\.[^/]+\/maps|maps\.google\.[^/]+)\//i.test(String(payload.mapUrl || ''))) { saveMessage.textContent = 'Tempel tautan Google Maps yang diawali https://maps.app.goo.gl/ atau maps.google.com.'; return; }
       saveMessage.textContent = 'Menyimpan…';
