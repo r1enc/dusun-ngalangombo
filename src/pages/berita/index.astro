@@ -43,14 +43,14 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
           const card = document.createElement('a'); card.className = 'news-feature-card'; card.href = `/berita/${encodeURIComponent(String(first.slug || first.id))}/`;
           const image = document.createElement('div'); image.className = 'news-feature-image'; drawImage(image, first, 1100);
           const body = document.createElement('div'); body.className = 'news-feature-copy';
-          const date = dateValue(first.publishedAt);
+          const date = (dateValue(first.eventDate) || dateValue(first.publishedAt));
           const meta = document.createElement('span'); meta.className = 'news-feature-meta'; meta.textContent = `${first.category || 'Informasi'}${date && !Number.isNaN(date.getTime()) ? ` · ${date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}` : ''}`;
           const title = document.createElement('strong'); title.textContent = first.title || 'Berita dukuh'; body.append(meta, title); card.append(image, body); featured.append(card); featured.hidden = false;
         }
         for (const item of filtered.slice(1)) {
           const card = document.createElement('a'); card.className = 'news-list-row'; card.href = `/berita/${encodeURIComponent(String(item.slug || item.id))}/`;
           const body = document.createElement('span'); body.className = 'news-list-copy';
-            const publishedDate = dateValue(item.publishedAt);
+            const publishedDate = (dateValue(item.eventDate) || dateValue(item.publishedAt));
           const meta = document.createElement('span'); meta.textContent = `${publishedDate && !Number.isNaN(publishedDate.getTime()) ? publishedDate.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : ''} · ${item.category || 'Informasi'}`;
             const heading = document.createElement('h2'); heading.textContent = item.title || 'Berita dukuh';
           body.append(meta, heading); drawImage(card, item, 440); card.append(body); grid.append(card);
@@ -65,7 +65,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
           listing.hidden = true;
           if (featured) featured.hidden = true;
           const back = document.createElement('a'); back.className = 'text-link'; back.href = '/berita/'; back.textContent = '← Kembali ke berita';
-          const meta = document.createElement('span'); meta.className = 'eyebrow'; const date = dateValue(article.publishedAt); meta.textContent = `${article.category || 'Informasi'}${date && !Number.isNaN(date.getTime()) ? ` · ${date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}` : ''}`;
+          const meta = document.createElement('span'); meta.className = 'eyebrow'; const date = (dateValue(article.eventDate) || dateValue(article.publishedAt)); meta.textContent = `${article.category || 'Informasi'}${date && !Number.isNaN(date.getTime()) ? ` · ${date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}` : ''}`;
           const title = document.createElement('h2'); title.textContent = article.title || 'Berita dukuh';
           const summary = document.createElement('p'); summary.className = 'news-detail-summary'; summary.textContent = article.summary || '';
           detailView.append(back);

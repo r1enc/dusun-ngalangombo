@@ -23,7 +23,8 @@ const publishedAt = toDate(article?.publishedAt);
 const updatedAt = toDate(article?.updatedAt) || publishedAt;
 const validPublishedAt = publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt : null;
 const validUpdatedAt = updatedAt && !Number.isNaN(updatedAt.getTime()) ? updatedAt : validPublishedAt;
-const dateText = validPublishedAt ? validPublishedAt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const displayDate = toDate(article?.eventDate) || validPublishedAt;
+const dateText = displayDate ? displayDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 const pageUrl = new URL(Astro.url.pathname, import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.my.id').toString();
 const articleSchema = article ? {
   '@context': 'https://schema.org', '@type': 'NewsArticle', headline: article.title, description,

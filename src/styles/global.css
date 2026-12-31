@@ -1425,8 +1425,9 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 .map-controls { display: grid; grid-template-columns: repeat(3, 34px); align-items: center; justify-items: center; gap: 1px; width: max-content; height: 42px; padding: 4px; }
 .map-controls button { display: grid; place-items: center; width: 34px; height: 34px; min-width: 34px; min-height: 34px; margin: 0; padding: 0; border-radius: 50%; line-height: 1; }
 
-/* Show the whole photograph on news and album surfaces. Thumbnails may crop. */
-.photo-carousel > img, .news-photo-main, .news-detail-image, .news-feature-image img, .news-list-row img, .home-news-row img, .card-art img, .gallery-grid .card-art img { object-fit: contain !important; background: var(--paper-deep); }
+/* Keep full photos in detail galleries; card previews fill their frames without pale gutters. */
+.news-photo-main, .news-detail-image { object-fit: contain !important; background: var(--paper-deep); }
+.news-feature-image img, .news-list-row img, .home-news-row img, .card-art img, .gallery-grid .card-art img, .photo-carousel > img { object-fit: cover !important; background: transparent; }
 .umkm-content .content-card:hover img, .gallery-grid .content-card:hover img { transform: none; }
 .news-photo-stage { background: var(--paper-deep); }
 .news-detail-image:not(.photo-carousel) { height: auto; max-height: none; aspect-ratio: auto; }
@@ -1476,6 +1477,14 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 .admin-list-row .admin-icon-action:hover { background: #d3e18e; }
 .admin-icon-action svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .admin-icon-action:disabled { opacity: .55; cursor: progress; }
+.existing-photo-manager { display: grid; gap: 10px; margin: 14px 0 18px; padding: 13px; border: 1px solid rgba(24,52,40,.16); border-radius: 12px; background: #fbfaf5; color: #183428; font: 600 13px/1.35 var(--sans); }
+.existing-photo-manager[hidden] { display: none; }
+.existing-photo-list { display: grid; grid-template-columns: repeat(auto-fill,minmax(110px,1fr)); gap: 9px; }
+.existing-photo-item { display: grid; grid-template-columns: 42px minmax(0,1fr); align-items: center; gap: 5px 8px; min-width: 0; padding: 7px; border: 1px solid rgba(24,52,40,.12); border-radius: 9px; background: #f4f1e6; }
+.existing-photo-item img { width: 42px; height: 42px; grid-row: span 2; border-radius: 6px; object-fit: cover; }
+.existing-photo-item span { overflow: hidden; color: #183428; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.existing-photo-remove { width: max-content; padding: 3px 8px; border: 1px solid rgba(24,52,40,.2); border-radius: 999px; background: #fffdf7; color: #183428; font: 600 11px/1.3 var(--sans); cursor: pointer; }
+.existing-photo-remove:hover { background: #d3e18e; }
 .admin-date-picker > button#gallery-date-toggle { position: absolute !important; top: 5px !important; right: 5px !important; display: grid !important; width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important; place-items: center !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 9px !important; background: #e8e4d5 !important; }
 .admin-date-picker > button#gallery-date-toggle svg { width: 19px !important; height: 19px !important; }
 @media (max-width: 580px) {

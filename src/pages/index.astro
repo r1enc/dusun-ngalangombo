@@ -124,7 +124,7 @@ import { regions, site } from '../data/site';
           else if (photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(photos[0].url), 360); image.alt = String(photos[0].alt || item.title || 'Foto berita dukuh'); image.loading = 'lazy'; row.append(image); }
           const content = document.createElement('span'); content.className = 'home-news-row-copy';
           const title = document.createElement('strong'); title.textContent = String(item.title || 'Berita dukuh');
-          const meta = document.createElement('span'); const date = dateValue(item.publishedAt); meta.textContent = [item.category || 'Informasi', date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
+          const meta = document.createElement('span'); const date = (dateValue(item.eventDate) || dateValue(item.publishedAt)); meta.textContent = [item.category || 'Informasi', date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
           content.append(title, meta); row.append(content); newsResults.append(row);
         }
       } catch { /* Bagian berita dan isi RT tetap kosong sampai data publik tersedia. */ }

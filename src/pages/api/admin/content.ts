@@ -47,6 +47,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       data.category = category || 'Informasi';
       data.summary = summary;
       data.body = bodyText;
+      if (typeof body.eventDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.eventDate)) data.eventDate = body.eventDate;
     }
     if (collectionName === 'umkm') {
       data.category = category || 'Usaha warga';
@@ -118,7 +119,7 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
       if (collectionName === 'mapPlaces' && !['RT 01', 'RT 02', 'RT 03', 'RT 04'].includes(category)) return Response.json({ error: 'Pilih wilayah RT untuk tempat ini.' }, { status: 400 });
       data.summary = String(body.summary || '').trim().slice(0, 300);
       data.body = String(body.body || '').trim().slice(0, 12000);
-      if (collectionName === 'galleryAlbums' && typeof body.eventDate === 'string') {
+      if ((collectionName === 'galleryAlbums' || collectionName === 'news') && typeof body.eventDate === 'string') {
         if (body.eventDate === '' || /^\d{4}-\d{2}-\d{2}$/.test(body.eventDate)) data.eventDate = body.eventDate;
       }
       if (collectionName === 'mapPlaces') {
@@ -138,9 +139,9 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
         }
       }
       const rawImages = Array.isArray(body.images) ? body.images.slice(0, 12) : [];
-      if (rawImages.length) {
+      if (body.replaceImages === true) {
         const images = rawImages.filter((photo: any) => photo && typeof photo.url === 'string' && /^https:\/\//i.test(photo.url)).map((photo: any) => ({ fileId: String(photo.fileId || ''), url: photo.url, width: Number(photo.width) || 0, height: Number(photo.height) || 0, alt: String(photo.alt || '').slice(0, 180) }));
-        data.images = images; data.image = images[0];
+        data.images = images; data.image = images[0] || { fileId: '', url: '', width: 0, height: 0, alt: '' };
       }
       await firestoreUpdate(request, auth.admin, collectionName, id, data);
       return Response.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
