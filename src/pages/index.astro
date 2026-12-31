@@ -3,7 +3,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import MapPanel from '../components/MapPanel.astro';
 import { regions, site } from '../data/site';
 ---
-<SiteLayout title="Ngalangombo | Situs Informasi Dusun" description="Kenali Dusun Ngalangombo, wilayah, kabar warga, usaha lokal, dan lokasi fasilitas dusun.">
+<SiteLayout title="Ngalangombo | Situs Informasi Dusun" description="Kenali Dusun Ngalangombo, wilayah, berita warga, usaha lokal, dan lokasi fasilitas dusun.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org', '@type': 'WebSite', name: 'Ngalangombo', alternateName: 'Dusun Ngalangombo',
     url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id', inLanguage: 'id-ID',
@@ -60,7 +60,7 @@ import { regions, site } from '../data/site';
 
   <section class="home-news section-wrap" id="home-news" aria-labelledby="home-news-title">
     <div class="home-news-layout">
-      <div class="home-news-intro"><span class="eyebrow">[ KABAR DUSUN ]</span><h2 class="section-lead" id="home-news-title">Warga tidak perlu <em>menunggu kabar dari mulut ke mulut.</em> Pengumuman dan kegiatan tampil di satu tempat.</h2><a class="pill-link" href="/berita/">Semua kabar <span aria-hidden="true">→</span></a></div>
+      <div class="home-news-intro"><span class="eyebrow">[ BERITA DUSUN ]</span><h2 class="section-lead" id="home-news-title">Warga tak perlu menunggu berita dari mulut ke mulut. Pengumuman dan kegiatan tampil di satu tempat.</h2><a class="pill-link" href="/berita/">Semua berita <span aria-hidden="true">→</span></a></div>
       <div class="home-news-results" id="home-news-results" aria-live="polite"></div>
     </div>
   </section>
@@ -70,6 +70,7 @@ import { regions, site } from '../data/site';
   <script>
     import { firebaseReady } from '../lib/firebase';
     import { optimizedImageUrl } from '../lib/imagekit-url';
+    import { mountPhotoCarousel } from '../lib/photo-carousel';
     const newsResults = document.querySelector<HTMLElement>('#home-news-results');
     const rtTabs = document.querySelectorAll<HTMLButtonElement>('[data-home-rt]');
     const rtTitle = document.querySelector<HTMLElement>('#home-rt-title');
@@ -112,13 +113,15 @@ import { regions, site } from '../data/site';
         renderRt();
         if (newsResults) for (const [index, item] of publishedNews.entries()) {
           const row = document.createElement('a'); row.className = `home-news-row${index === 0 ? ' is-featured' : ''}`; row.href = `/berita/?slug=${encodeURIComponent(String(item.slug || item.id))}`;
-          if (item.image?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(item.image.url), 360); image.alt = String(item.image.alt || item.title || 'Foto kabar dusun'); image.loading = 'lazy'; row.append(image); }
+          const photos = Array.isArray(item.images) && item.images.length ? item.images : item.image?.url ? [item.image] : [];
+          if (photos.length > 1) { const image = document.createElement('div'); image.className = 'home-news-row-image'; mountPhotoCarousel(image, photos, 520); row.append(image); }
+          else if (photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(photos[0].url), 360); image.alt = String(photos[0].alt || item.title || 'Foto berita dusun'); image.loading = 'lazy'; row.append(image); }
           const content = document.createElement('span'); content.className = 'home-news-row-copy';
-          const title = document.createElement('strong'); title.textContent = String(item.title || 'Kabar dusun');
+          const title = document.createElement('strong'); title.textContent = String(item.title || 'Berita dusun');
           const meta = document.createElement('span'); const date = dateValue(item.publishedAt); meta.textContent = [item.category || 'Informasi', date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
           content.append(title, meta); row.append(content); newsResults.append(row);
         }
-      } catch { /* Bagian Kabar dan isi RT tetap kosong sampai data publik tersedia. */ }
+      } catch { /* Bagian berita dan isi RT tetap kosong sampai data publik tersedia. */ }
     }
     const hero = document.querySelector<HTMLElement>('.hero');
     const desktopMotion = window.matchMedia('(min-width: 921px) and (prefers-reduced-motion: no-preference)');

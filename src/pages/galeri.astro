@@ -3,10 +3,11 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 <SiteLayout title="Galeri Ngalangombo | Foto Kegiatan Warga" description="Lihat foto kegiatan dan suasana Dusun Ngalangombo.">
   <header class="page-hero gallery-hero"><span class="eyebrow">[ GALERI ]</span><h1>Ngalangombo<br /><em>dalam foto</em></h1><p>Foto kegiatan dan suasana dusun. Ketuk foto untuk melihat lebih besar.</p></header>
-  <section class="page-content gallery-content"><div class="card-grid gallery-grid" id="gallery-grid"></div><div class="empty-state" id="gallery-empty"><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada foto di sini.</h2><p>Foto kegiatan warga akan tampil di sini setelah diunggah pengurus dusun.</p><a class="pill-link" href="/">Kembali ke beranda <span aria-hidden="true">→</span></a><a class="pill-link secondary" href="/berita/">Baca kabar dusun <span aria-hidden="true">→</span></a></div></section>
+  <section class="page-content gallery-content"><div class="card-grid gallery-grid" id="gallery-grid"></div><div class="empty-state" id="gallery-empty"><span class="empty-icon" aria-hidden="true">✳</span><h2>Belum ada foto di sini.</h2><p>Foto kegiatan warga akan tampil di sini setelah diunggah pengurus dusun.</p><a class="pill-link" href="/">Kembali ke beranda <span aria-hidden="true">→</span></a><a class="pill-link secondary" href="/berita/">Baca berita dusun <span aria-hidden="true">→</span></a></div></section>
   <script>
     import { firebaseReady } from '../lib/firebase';
     import { optimizedImageUrl } from '../lib/imagekit-url';
+    import { mountPhotoCarousel } from '../lib/photo-carousel';
     const grid = document.querySelector<HTMLElement>('#gallery-grid');
     const empty = document.querySelector<HTMLElement>('#gallery-empty');
     if (firebaseReady && grid && empty) {
@@ -20,7 +21,8 @@ import SiteLayout from '../layouts/SiteLayout.astro';
           for (const album of albums) {
             const card = document.createElement('article'); card.className = 'content-card';
             const art = document.createElement('div'); art.className = 'card-art';
-            if (album.image?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(album.image.url, 720); image.alt = album.image.alt || album.title || 'Foto album kegiatan'; image.loading = 'lazy'; art.append(image); }
+            const photos = Array.isArray(album.images) && album.images.length ? album.images : album.image?.url ? [album.image] : [];
+            if (!mountPhotoCarousel(art, photos, 720) && photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(photos[0].url, 720); image.alt = photos[0].alt || album.title || 'Foto album kegiatan'; image.loading = 'lazy'; art.append(image); }
             const body = document.createElement('div'); body.className = 'card-body';
             const date = document.createElement('span'); date.className = 'eyebrow'; date.textContent = album.eventDate ? new Date(`${album.eventDate}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Album warga';
             const title = document.createElement('h2'); title.textContent = album.title || 'Album kegiatan';

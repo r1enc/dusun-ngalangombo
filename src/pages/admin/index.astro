@@ -4,7 +4,7 @@ import MapPanel from '../../components/MapPanel.astro';
 ---
 <AdminLayout title="Dasbor pengurus">
   <section class="admin-dashboard-intro">
-    <div><span class="eyebrow">RUANG PENGELOLA</span><h1>Ringkasan Dashboard</h1><p>Pantau kabar, usaha, galeri, dan informasi wilayah Ngalangombo dalam satu tempat.</p></div>
+    <div><span class="eyebrow">RUANG PENGELOLA</span><h1>Ringkasan Dashboard</h1><p>Pantau berita, usaha, galeri, dan informasi wilayah Ngalangombo dalam satu tempat.</p></div>
     <a class="admin-primary-link" href="#content-form"><span aria-hidden="true">＋</span> Buat konten</a>
   </section>
   <p id="admin-status" class="admin-status" role="status">Memuat data…</p>
@@ -19,16 +19,16 @@ import MapPanel from '../../components/MapPanel.astro';
       <span class="eyebrow">MULAI MENULIS</span><h2>Buat konten</h2>
       <label for="content-type">Apa yang ingin ditambahkan?</label>
       <select id="content-type" name="type">
-        <option value="news">Kabar dusun</option><option value="umkm">UMKM</option><option value="galleryAlbums">Album galeri</option><option value="mapPlaces">Tempat di peta</option>
+        <option value="news">Berita dusun</option><option value="umkm">UMKM</option><option value="galleryAlbums">Album galeri</option><option value="mapPlaces">Tempat di peta</option>
       </select>
       <p class="field-hint" id="type-hint">Bagikan pengumuman dan kegiatan warga.</p>
       <label for="content-title">Judul atau nama</label><input id="content-title" name="title" required maxlength="120" autocomplete="off" />
       <label for="content-slug">Alamat halaman <span class="label-note">dibuat otomatis, boleh diedit</span></label><input id="content-slug" name="slug" required maxlength="100" placeholder="nama-konten" autocomplete="off" />
 
       <div class="content-fields" data-for="news">
-        <label for="news-category">Kategori kabar</label><input id="news-category" name="category" maxlength="80" placeholder="Kegiatan, pengumuman, kesehatan…" />
-        <label for="news-summary">Ringkasan</label><textarea id="news-summary" name="summary" rows="3" maxlength="300" placeholder="Ringkasan singkat untuk kartu kabar"></textarea>
-        <label for="news-body">Isi kabar</label><textarea id="news-body" name="body" rows="6" maxlength="12000" placeholder="Tulis informasi lengkap"></textarea>
+        <label for="news-category">Kategori berita</label><input id="news-category" name="category" maxlength="80" placeholder="Kegiatan, pengumuman, kesehatan…" />
+        <label for="news-summary">Ringkasan</label><textarea id="news-summary" name="summary" rows="3" maxlength="300" placeholder="Ringkasan singkat untuk kartu berita"></textarea>
+        <label for="news-body">Isi berita</label><textarea id="news-body" name="body" rows="6" maxlength="12000" placeholder="Tulis informasi lengkap"></textarea>
       </div>
       <div class="content-fields" data-for="umkm" hidden>
         <label for="umkm-category">Jenis usaha</label><input id="umkm-category" name="category" maxlength="80" placeholder="Kuliner, kerajinan, jasa…" />
@@ -52,8 +52,9 @@ import MapPanel from '../../components/MapPanel.astro';
       </div>
 
       <div class="content-fields content-media" data-for="news umkm galleryAlbums" data-shared="media">
-        <label for="content-image">Foto sampul <span class="label-note">opsional · maks. 8 MB</span></label><input id="content-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
-        <label for="content-alt">Deskripsi foto</label><input id="content-alt" name="alt" maxlength="180" placeholder="Jelaskan isi foto untuk pembaca layar" />
+        <label for="content-image">Foto <span class="label-note">bisa pilih beberapa · maks. 8 MB per foto</span></label><input id="content-image" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple />
+        <p id="photo-selection-status" class="field-hint" aria-live="polite">Pilih sampai 12 foto. Jika lebih dari satu, foto berganti otomatis di situs.</p>
+        <label for="content-alt">Deskripsi foto <span class="label-note">dipakai untuk semua foto</span></label><input id="content-alt" name="alt" maxlength="180" placeholder="Jelaskan isi foto untuk pembaca layar" />
       </div>
       <label for="content-status">Publikasi</label><select id="content-status" name="status"><option value="draft">Simpan sebagai draft</option><option value="published">Terbitkan sekarang</option></select>
       <button class="admin-submit" type="submit">Simpan konten</button><p id="save-message" class="form-message" role="status" aria-live="polite"></p>
@@ -66,7 +67,7 @@ import MapPanel from '../../components/MapPanel.astro';
   </div>
   <script>
     const collectionNames = ['news', 'umkm', 'galleryAlbums', 'mapPlaces'] as const;
-    const labels: Record<string, string> = { news: 'Kabar dusun', umkm: 'UMKM', galleryAlbums: 'Album galeri', mapPlaces: 'Tempat peta' };
+    const labels: Record<string, string> = { news: 'Berita dusun', umkm: 'UMKM', galleryAlbums: 'Album galeri', mapPlaces: 'Tempat peta' };
     const hints: Record<string, string> = { news: 'Bagikan pengumuman dan kegiatan warga.', umkm: 'Tampilkan usaha warga beserta cara menghubunginya.', galleryAlbums: 'Buat album untuk foto kegiatan dan suasana dusun.', mapPlaces: 'Tambahkan tempat beserta link Google Maps.' };
     const list = document.querySelector<HTMLElement>('#admin-list');
     const statusMessage = document.querySelector<HTMLElement>('#admin-status');
@@ -76,6 +77,8 @@ import MapPanel from '../../components/MapPanel.astro';
     const slugField = document.querySelector<HTMLInputElement>('#content-slug');
     const titleField = document.querySelector<HTMLInputElement>('#content-title');
     const typeHint = document.querySelector<HTMLElement>('#type-hint');
+    const photoField = document.querySelector<HTMLInputElement>('#content-image');
+    const photoSelectionStatus = document.querySelector<HTMLElement>('#photo-selection-status');
     const menuRows = document.querySelector<HTMLElement>('#umkm-menu-rows');
     const addMenuButton = document.querySelector<HTMLButtonElement>('#umkm-menu-add');
     const mapXField = document.querySelector<HTMLInputElement>('#place-x');
@@ -128,6 +131,7 @@ import MapPanel from '../../components/MapPanel.astro';
       if (saveMessage) saveMessage.textContent = '';
     };
     typeField?.addEventListener('change', () => { updateFields(); if (typeField.value === 'umkm' && !menuRows?.children.length) addMenuRow(); });
+    photoField?.addEventListener('change', () => { if (photoSelectionStatus) photoSelectionStatus.textContent = photoField.files?.length ? `${photoField.files.length} foto dipilih.` : 'Pilih sampai 12 foto. Jika lebih dari satu, foto berganti otomatis di situs.'; });
     updateFields();
 
     async function readCollection(name: string) {
@@ -201,18 +205,26 @@ import MapPanel from '../../components/MapPanel.astro';
       }
       if (collection === 'mapPlaces' && !/^https:\/\/(maps\.app\.goo\.gl|www\.google\.[^/]+\/maps|maps\.google\.[^/]+)\//i.test(String(payload.mapUrl || ''))) { saveMessage.textContent = 'Tempel tautan Google Maps yang diawali https://maps.app.goo.gl/ atau maps.google.com.'; return; }
       saveMessage.textContent = 'Menyimpan…';
-      const file = values.get('image');
-      if (file instanceof File && file.size > 0) {
-        if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type) || file.size > 8 * 1024 * 1024) { saveMessage.textContent = 'Pilih JPG, PNG, WebP, atau AVIF maksimal 8 MB.'; return; }
-        if (!String(values.get('alt') || '').trim()) { saveMessage.textContent = 'Isi deskripsi foto agar dapat diakses semua pengunjung.'; return; }
+      const files = values.getAll('images').filter((file): file is File => file instanceof File && file.size > 0);
+      const photoAlt = String(values.get('alt') || '').trim();
+      if (files.length > 12) { saveMessage.textContent = 'Maksimal 12 foto untuk satu konten.'; return; }
+      if (files.some((file) => !['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type) || file.size > 8 * 1024 * 1024)) { saveMessage.textContent = 'Setiap foto harus JPG, PNG, WebP, atau AVIF maksimal 8 MB.'; return; }
+      if (files.length && !photoAlt) { saveMessage.textContent = 'Isi deskripsi foto agar dapat diakses semua pengunjung.'; return; }
+      if (files.length) {
+        const uploadedImages: Array<{ fileId: string; url: string; width: number; height: number; alt: string }> = [];
         try {
-          const authResponse = await fetch('/api/admin/imagekit-auth', { method: 'POST', credentials: 'same-origin' }); const signed = await authResponse.json();
-          if (!authResponse.ok) throw new Error(signed.error || 'Token ImageKit gagal dibuat.');
-          const upload = new FormData(); upload.append('file', file); upload.append('fileName', `${slug}-${file.name}`); upload.append('publicKey', import.meta.env.PUBLIC_IMAGEKIT_PUBLIC_KEY || '');
-          upload.append('signature', signed.signature); upload.append('token', signed.token); upload.append('expire', String(signed.expire)); upload.append('folder', `ngalangombo/${collection}`); upload.append('useUniqueFileName', 'true');
-          const response = await fetch('https://upload.imagekit.io/api/v1/files/upload', { method: 'POST', body: upload }); const asset = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(asset.message || 'Upload foto gagal.');
-          payload.image = { fileId: asset.fileId, url: asset.url, width: asset.width, height: asset.height, alt: String(values.get('alt') || '').trim() };
+          for (const [index, file] of files.entries()) {
+            saveMessage.textContent = `Mengunggah foto ${index + 1} dari ${files.length}…`;
+            const authResponse = await fetch('/api/admin/imagekit-auth', { method: 'POST', credentials: 'same-origin' }); const signed = await authResponse.json();
+            if (!authResponse.ok) throw new Error(signed.error || 'Token ImageKit gagal dibuat.');
+            const upload = new FormData(); upload.append('file', file); upload.append('fileName', `${slug}-${index + 1}-${file.name}`); upload.append('publicKey', import.meta.env.PUBLIC_IMAGEKIT_PUBLIC_KEY || '');
+            upload.append('signature', signed.signature); upload.append('token', signed.token); upload.append('expire', String(signed.expire)); upload.append('folder', `ngalangombo/${collection}`); upload.append('useUniqueFileName', 'true');
+            const response = await fetch('https://upload.imagekit.io/api/v1/files/upload', { method: 'POST', body: upload }); const asset = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(asset.message || `Upload foto ${index + 1} gagal.`);
+            uploadedImages.push({ fileId: asset.fileId, url: asset.url, width: asset.width, height: asset.height, alt: photoAlt });
+          }
+          payload.images = uploadedImages;
+          payload.image = uploadedImages[0];
         } catch (error) { saveMessage.textContent = error instanceof Error ? error.message : 'Upload foto gagal.'; return; }
       }
       try {

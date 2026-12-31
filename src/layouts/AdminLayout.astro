@@ -24,7 +24,8 @@ Astro.response.headers.set('Cache-Control', 'no-store, private');
         <img class="admin-wordmark" src="/images/ngalangombo-logo.webp" alt="Logo Ngalangombo" />
         <span><strong>Panel Admin</strong></span>
       </a>
-      <nav class="admin-nav" aria-label="Navigasi pengurus">
+      <button id="admin-menu-toggle" class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-navigation">Menu</button>
+      <nav class="admin-nav" id="admin-navigation" aria-label="Navigasi pengurus">
         <a class="active" href="/admin/">Dashboard</a>
         <a href="#content-form">Buat konten</a>
         <a href="#content-list">Koleksi konten</a>
@@ -40,6 +41,17 @@ Astro.response.headers.set('Cache-Control', 'no-store, private');
         if (auth) await signOut(auth);
         window.location.assign('/admin/login/');
       });
+      const adminMenuToggle = document.querySelector<HTMLButtonElement>('#admin-menu-toggle');
+      const adminHeader = document.querySelector<HTMLElement>('.admin-header');
+      adminMenuToggle?.addEventListener('click', () => {
+        const expanded = adminMenuToggle.getAttribute('aria-expanded') === 'true';
+        adminMenuToggle.setAttribute('aria-expanded', String(!expanded));
+        adminHeader?.classList.toggle('is-menu-open', !expanded);
+      });
+      document.querySelectorAll<HTMLAnchorElement>('.admin-nav a').forEach((link) => link.addEventListener('click', () => {
+        adminMenuToggle?.setAttribute('aria-expanded', 'false');
+        adminHeader?.classList.remove('is-menu-open');
+      }));
     </script>
   </body>
 </html>

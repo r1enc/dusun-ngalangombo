@@ -90,9 +90,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
       data.xPct = xPct;
       data.yPct = yPct;
     }
-    if (body.image && typeof body.image === 'object' && typeof body.image.url === 'string' && typeof body.image.alt === 'string') {
-      data.image = { fileId: String(body.image.fileId || ''), url: body.image.url, width: Number(body.image.width) || 0, height: Number(body.image.height) || 0, alt: body.image.alt.slice(0, 180) };
-    }
+    const rawImages = Array.isArray(body.images) ? body.images.slice(0, 12) : body.image ? [body.image] : [];
+    const images = rawImages.filter((photo: any) => photo && typeof photo.url === 'string' && /^https:\/\//i.test(photo.url) && typeof photo.alt === 'string').map((photo: any) => ({
+      fileId: String(photo.fileId || ''), url: photo.url, width: Number(photo.width) || 0, height: Number(photo.height) || 0, alt: photo.alt.slice(0, 180),
+    }));
+    if (images.length) { data.images = images; data.image = images[0]; }
     if (collectionName === 'umkm' && typeof body.publicContact === 'string') data.publicContact = body.publicContact.replace(/\D/g, '').slice(0, 20);
     const id = await firestoreCreate(request, auth.admin, collectionName, data);
     return Response.json({ success: true, id }, { status: 201, headers: { 'Cache-Control': 'no-store' } });

@@ -1256,3 +1256,65 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 *::-webkit-scrollbar-thumb { min-height: 36px; border: 2px solid #f4f1e6; border-radius: 999px; background: #52634e; }
 *::-webkit-scrollbar-thumb:hover { background: #183428; }
 *::-webkit-scrollbar-corner { background: #f4f1e6; }
+
+/* Compact active state and a tidy, contained mobile site menu. */
+.admin-menu-toggle { display: none; }
+@media (max-width: 920px) {
+  .mobile-more:not([hidden]) {
+    height: auto; min-height: 0; max-height: min(55svh, 460px); grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-auto-rows: 52px; align-content: start; justify-items: stretch; overflow: auto;
+    padding: 10px; border-radius: 14px;
+  }
+  .mobile-more a, .mobile-more a.active, .mobile-more a[aria-current="page"] {
+    min-height: 46px; height: 46px; justify-content: space-between; padding: 0 12px; border: 0; border-radius: 9px;
+    background: transparent; color: var(--paper); font: 500 15px/1.2 var(--sans); font-style: normal;
+  }
+  .mobile-more a::after { font: 500 13px/1 var(--sans); }
+  .mobile-more a.active, .mobile-more a[aria-current="page"] { background: rgba(244,241,230,.12); box-shadow: inset 0 0 0 1px rgba(244,241,230,.17); }
+  .admin-header { position: sticky; grid-template-columns: minmax(0,1fr) auto auto; grid-template-rows: 58px; align-items: center; gap: 8px; padding: 8px 16px; }
+  .admin-brand { grid-column: 1; grid-row: 1; min-width: 0; }
+  .admin-menu-toggle { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 82px; height: 42px; padding: 0 17px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); font: 600 14px/1 var(--sans); cursor: pointer; }
+  .admin-menu-toggle[aria-expanded="true"] { background: var(--accent); }
+  .admin-account { grid-column: 3; grid-row: 1; }
+  .admin-account span, .admin-view-site { display: none; }
+  .admin-nav, .admin-nav#admin-navigation {
+    display: none; position: absolute; z-index: 21; top: calc(100% + 8px); right: 12px; left: auto; width: min(260px,calc(100vw - 24px));
+    grid-column: auto; grid-row: auto; flex-direction: column; align-items: stretch; gap: 4px; overflow: visible; margin: 0; padding: 8px;
+    border: 1px solid rgba(244,241,230,.16); border-radius: 14px; background: var(--ink); box-shadow: 0 14px 34px rgba(17,39,29,.22);
+  }
+  .admin-header.is-menu-open .admin-nav, .admin-header.is-menu-open .admin-nav#admin-navigation { display: flex; }
+  .admin-nav a, .admin-nav a.active { min-height: 44px; display: flex; align-items: center; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--paper); font: 500 14px/1.2 var(--sans); }
+  .admin-nav a.active { background: rgba(244,241,230,.12); box-shadow: inset 0 0 0 1px rgba(244,241,230,.17); color: var(--paper); }
+  .admin-main { padding-bottom: 45px; }
+  body.admin-app { padding-bottom: 0; }
+}
+@media (max-width: 580px) {
+  .admin-header { grid-template-columns: minmax(0,1fr) auto auto; padding-inline: 12px; }
+  .admin-menu-toggle { min-width: 72px; height: 40px; padding-inline: 13px; }
+  .admin-account button { min-height: 36px; padding-inline: 12px; }
+  .admin-main { padding-bottom: 38px; }
+}
+
+/* Reusable crossfade for multi-photo news, UMKM listings, and albums. */
+.photo-carousel { position: relative; overflow: hidden; isolation: isolate; }
+.photo-carousel > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; }
+.photo-carousel > img:first-child { position: relative; }
+.photo-carousel > img.is-visible { opacity: 1; }
+.photo-carousel > img:first-child:not(.is-visible) { opacity: 0; }
+.home-news-row-image { width: 120px; height: 84px; grid-column: 2; grid-row: 1; border-radius: 12px; }
+.home-news-row.is-featured .home-news-row-image { width: 100%; height: clamp(220px,26vw,370px); grid-column: auto; grid-row: auto; border-radius: 0; }
+.news-image-carousel { width: 100%; aspect-ratio: 1.35; border-radius: 14px; }
+.news-feature-image .photo-carousel { min-height: 340px; height: 100%; }
+.news-detail-image.photo-carousel { height: min(56vw,680px); min-height: 230px; margin: 0 0 25px; border-radius: 18px; }
+@media (max-width: 760px) {
+  .home-news-row-image { width: 108px; height: 84px; }
+  .home-news-row.is-featured .home-news-row-image { width: 100%; height: 230px; }
+  .news-feature-image .photo-carousel { min-height: 300px; }
+}
+@media (max-width: 580px) {
+  .home-news-row-image { width: 96px; height: 76px; border-radius: 10px; }
+  .news-image-carousel { aspect-ratio: 1.15; border-radius: 10px; }
+  .news-feature-image .photo-carousel { min-height: 230px; }
+  .news-detail-image.photo-carousel { height: 68vw; min-height: 190px; border-radius: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .photo-carousel > img { transition: none; } }

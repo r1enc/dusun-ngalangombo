@@ -10,7 +10,7 @@ export const navigation = [
   { label: 'Beranda', href: '/' },
   { label: 'Profil', href: '/profil/' },
   { label: 'UMKM', href: '/umkm/' },
-  { label: 'Kabar', href: '/berita/' },
+  { label: 'Berita', href: '/berita/' },
   { label: 'Galeri', href: '/galeri/' },
   { label: 'Penduduk', href: '/penduduk/' },
 ];
