@@ -7,7 +7,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
   <script>
     import { firebaseReady } from '../lib/firebase';
     import { optimizedImageUrl } from '../lib/imagekit-url';
-    import { mountPhotoCarousel } from '../lib/photo-carousel';
+    import { mountPhotoGallery } from '../lib/photo-carousel';
     const grid = document.querySelector<HTMLElement>('#gallery-grid');
     const empty = document.querySelector<HTMLElement>('#gallery-empty');
     if (firebaseReady && grid && empty) {
@@ -22,11 +22,12 @@ import SiteLayout from '../layouts/SiteLayout.astro';
             const card = document.createElement('article'); card.className = 'content-card';
             const art = document.createElement('div'); art.className = 'card-art';
             const photos = Array.isArray(album.images) && album.images.length ? album.images : album.image?.url ? [album.image] : [];
-            if (!mountPhotoCarousel(art, photos, 720) && photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(photos[0].url, 720); image.alt = photos[0].alt || album.title || 'Foto album kegiatan'; image.loading = 'lazy'; art.append(image); }
+            if (photos.length > 1) { art.classList.add('album-photo-gallery'); mountPhotoGallery(art, photos, 720, album.title || 'Foto album kegiatan'); }
+            else if (photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(photos[0].url, 720); image.alt = photos[0].alt || album.title || 'Foto album kegiatan'; image.loading = 'lazy'; art.append(image); }
             const body = document.createElement('div'); body.className = 'card-body';
             const date = document.createElement('span'); date.className = 'eyebrow'; date.textContent = album.eventDate ? new Date(`${album.eventDate}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Album warga';
             const title = document.createElement('h2'); title.textContent = album.title || 'Album kegiatan';
-            const summary = document.createElement('p'); summary.textContent = album.summary || album.body || '';
+            const summary = document.createElement('p'); summary.textContent = album.summary || '';
             body.append(date, title, summary); card.append(art, body); grid.append(card);
           }
         }

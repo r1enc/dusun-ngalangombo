@@ -3,7 +3,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import MapPanel from '../components/MapPanel.astro';
 import { regions, site } from '../data/site';
 ---
-<SiteLayout title="Ngalangombo | Situs Informasi Dusun" description="Kenali Dusun Ngalangombo, wilayah, berita warga, usaha lokal, dan lokasi fasilitas dusun.">
+<SiteLayout title="Padukuhan Ngalangombo" description="Kenali Padukuhan Ngalangombo, wilayah, berita warga, usaha lokal, dan lokasi fasilitas dusun.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org', '@type': 'WebSite', name: 'Ngalangombo', alternateName: 'Dusun Ngalangombo',
     url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id', inLanguage: 'id-ID',

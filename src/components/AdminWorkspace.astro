@@ -3,7 +3,7 @@ import AdminLayout from '../layouts/AdminLayout.astro';
 import MapPanel from './MapPanel.astro';
 interface Props { mode?: 'dashboard' | 'upload' | 'collection'; }
 const { mode = 'dashboard' } = Astro.props;
-const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 'Koleksi konten' : 'Dasbor pengurus';
+const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 'Koleksi konten' : 'Dashboard Admin';
 ---
 <AdminLayout title={pageTitle}>
 <div class="admin-workspace" data-admin-mode={mode}>
@@ -44,8 +44,19 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
       </div>
       <div class="content-fields" data-for="galleryAlbums" hidden>
         <label for="gallery-summary">Tentang album</label><textarea id="gallery-summary" name="summary" rows="3" maxlength="300" placeholder="Ceritakan isi album foto"></textarea>
-        <label for="gallery-date">Tanggal kegiatan</label><input id="gallery-date" name="eventDate" type="date" />
-        <label for="gallery-body">Keterangan</label><textarea id="gallery-body" name="body" rows="4" maxlength="12000" placeholder="Keterangan tambahan"></textarea>
+        <label for="gallery-date-display">Tanggal kegiatan</label>
+        <div class="admin-date-picker" id="admin-date-picker">
+          <input id="gallery-date-display" type="text" inputmode="numeric" autocomplete="off" placeholder="31/12/2026" aria-describedby="gallery-date-hint" />
+          <input id="gallery-date" name="eventDate" type="hidden" />
+          <button id="gallery-date-toggle" type="button" aria-label="Buka kalender" aria-expanded="false" aria-controls="gallery-date-popover"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16"/></svg></button>
+          <div class="admin-date-popover" id="gallery-date-popover" hidden>
+            <div class="admin-date-heading"><button type="button" data-month-step="-1" aria-label="Bulan sebelumnya">‹</button><strong id="gallery-date-month"></strong><button type="button" data-month-step="1" aria-label="Bulan berikutnya">›</button></div>
+            <div class="admin-date-weekdays" aria-hidden="true"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+            <div class="admin-date-days" id="gallery-date-days" role="group" aria-label="Pilih tanggal"></div>
+            <button class="admin-date-today" type="button" id="gallery-date-today">Hari ini</button>
+          </div>
+        </div>
+        <span class="field-hint" id="gallery-date-hint">Format tanggal: hari bulan tahun.</span>
       </div>
       <div class="content-fields" data-for="mapPlaces" hidden>
         <label for="place-category">Wilayah RT</label><select id="place-category" name="category"><option value="">Pilih RT</option><option>RT 01</option><option>RT 02</option><option>RT 03</option><option>RT 04</option></select>
@@ -93,6 +104,59 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
     const mapPickerSvg = mapPicker?.querySelector<SVGSVGElement>('.map-svg');
     const mapPositionStatus = document.querySelector<HTMLElement>('#place-position-status');
     const mapPositionClear = document.querySelector<HTMLButtonElement>('#place-position-clear');
+    const dateDisplay = document.querySelector<HTMLInputElement>('#gallery-date-display');
+    const dateField = document.querySelector<HTMLInputElement>('#gallery-date');
+    const dateToggle = document.querySelector<HTMLButtonElement>('#gallery-date-toggle');
+    const datePopover = document.querySelector<HTMLElement>('#gallery-date-popover');
+    const dateMonthLabel = document.querySelector<HTMLElement>('#gallery-date-month');
+    const dateDays = document.querySelector<HTMLElement>('#gallery-date-days');
+    let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const formatLongDate = (date: Date) => date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    const toIsoDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const closeDatePicker = () => { if (datePopover) datePopover.hidden = true; dateToggle?.setAttribute('aria-expanded', 'false'); };
+    const chooseDate = (date: Date) => { if (dateDisplay) dateDisplay.value = formatLongDate(date); if (dateField) dateField.value = toIsoDate(date); calendarMonth = new Date(date.getFullYear(), date.getMonth(), 1); closeDatePicker(); };
+    const renderCalendar = () => {
+      if (!dateDays || !dateMonthLabel) return;
+      dateMonthLabel.textContent = calendarMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      dateDays.replaceChildren();
+      const firstWeekday = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
+      const start = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1 - firstWeekday);
+      const selected = dateField?.value || '';
+      for (let index = 0; index < 42; index++) {
+        const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'admin-date-day'; button.textContent = String(day.getDate());
+        button.setAttribute('aria-label', formatLongDate(day));
+        if (day.getMonth() !== calendarMonth.getMonth()) button.classList.add('outside-month');
+        if (toIsoDate(day) === selected) { button.classList.add('selected'); button.setAttribute('aria-pressed', 'true'); }
+        button.addEventListener('click', () => chooseDate(day)); dateDays.append(button);
+      }
+    };
+    dateToggle?.addEventListener('click', () => {
+      if (!datePopover) return;
+      const isOpen = !datePopover.hidden;
+      if (isOpen) { closeDatePicker(); return; }
+      const selected = dateField?.value ? new Date(`${dateField.value}T12:00:00`) : new Date();
+      calendarMonth = new Date(selected.getFullYear(), selected.getMonth(), 1); renderCalendar(); datePopover.hidden = false; dateToggle.setAttribute('aria-expanded', 'true');
+    });
+    datePopover?.querySelectorAll<HTMLButtonElement>('[data-month-step]').forEach((button) => button.addEventListener('click', () => {
+      calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + Number(button.dataset.monthStep), 1); renderCalendar();
+    }));
+    document.querySelector<HTMLButtonElement>('#gallery-date-today')?.addEventListener('click', () => chooseDate(new Date()));
+    dateDisplay?.addEventListener('input', () => {
+      const value = dateDisplay.value.trim().toLocaleLowerCase('id-ID');
+      const numeric = value.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      const named = value.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/);
+      if (!dateField) return;
+      dateField.value = '';
+      const months = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+      const day = numeric ? Number(numeric[1]) : named ? Number(named[1]) : 0;
+      const month = numeric ? Number(numeric[2]) : named ? months.indexOf(named[2]) + 1 : 0;
+      const year = numeric ? Number(numeric[3]) : named ? Number(named[3]) : 0;
+      if (!day || !month || !year) return;
+      const parsed = new Date(year, month - 1, day);
+      if (parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day) dateField.value = toIsoDate(parsed);
+    });
     const pickedMarker = document.createElement('span');
     pickedMarker.className = 'admin-picked-marker'; pickedMarker.hidden = true; pickedMarker.setAttribute('aria-hidden', 'true');
     mapPicker?.append(pickedMarker);
@@ -193,6 +257,7 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
     slugField?.addEventListener('input', () => { if (slugField) slugField.dataset.edited = 'true'; });
     form?.addEventListener('submit', async (event) => {
       event.preventDefault(); if (!saveMessage || !typeField) return;
+      if (typeField.value === 'galleryAlbums' && dateDisplay?.value.trim() && !dateField?.value) { saveMessage.textContent = 'Pilih tanggal dari kalender atau tulis dalam format hari/bulan/tahun.'; return; }
       const values = new FormData(form); const collection = typeField.value;
       const slug = String(values.get('slug') || '').trim().toLowerCase();
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) { saveMessage.textContent = 'Alamat halaman hanya boleh berisi huruf kecil, angka, dan tanda hubung.'; return; }
