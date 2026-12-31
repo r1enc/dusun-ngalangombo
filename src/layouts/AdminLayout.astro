@@ -4,6 +4,7 @@ import '../styles/global.css';
 interface Props { title: string; }
 const { title } = Astro.props;
 const admin = (Astro.locals as any).admin as { email?: string } | undefined;
+const activePage = Astro.url.pathname;
 Astro.response.headers.set('Cache-Control', 'no-store, private');
 ---
 <!doctype html>
@@ -26,9 +27,9 @@ Astro.response.headers.set('Cache-Control', 'no-store, private');
       </a>
       <button id="admin-menu-toggle" class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-navigation">Menu</button>
       <nav class="admin-nav" id="admin-navigation" aria-label="Navigasi pengurus">
-        <a class="active" href="/admin/">Dashboard</a>
-        <a href="#content-form">Buat konten</a>
-        <a href="#content-list">Koleksi konten</a>
+        <a class:list={{ active: activePage === '/admin/' || activePage === '/admin' }} href="/admin/">Dashboard</a>
+        <a class:list={{ active: activePage.startsWith('/admin/unggah') }} href="/admin/unggah/">Unggah konten</a>
+        <a class:list={{ active: activePage.startsWith('/admin/koleksi') }} href="/admin/koleksi/">Koleksi konten</a>
       </nav>
       <div class="admin-account"><a class="admin-view-site" href="/" target="_blank" rel="noopener">Lihat situs ↗</a><span>{admin?.email || 'Pengurus'}</span><button id="admin-logout" type="button">Keluar</button></div>
     </header>

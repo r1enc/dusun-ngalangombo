@@ -7,7 +7,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
   <script>
     import { firebaseReady } from '../../lib/firebase';
     import { optimizedImageUrl } from '../../lib/imagekit-url';
-    import { mountPhotoCarousel } from '../../lib/photo-carousel';
+    import { mountPhotoCarousel, mountPhotoGallery } from '../../lib/photo-carousel';
     const grid = document.querySelector<HTMLElement>('#news-grid');
     const empty = document.querySelector<HTMLElement>('#news-empty');
     const featured = document.querySelector<HTMLElement>('#news-feature');
@@ -70,7 +70,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
           const summary = document.createElement('p'); summary.className = 'news-detail-summary'; summary.textContent = article.summary || '';
           detailView.append(back);
           const photos = Array.isArray(article.images) && article.images.length ? article.images : article.image?.url ? [article.image] : [];
-          if (photos.length > 1) { const image = document.createElement('div'); image.className = 'news-detail-image photo-carousel'; mountPhotoCarousel(image, photos, 1400); detailView.append(image); }
+          if (photos.length > 1) { const image = document.createElement('div'); image.className = 'news-detail-image news-photo-gallery'; mountPhotoGallery(image, photos, 1400, article.title || 'Foto berita'); detailView.append(image); }
           else if (photos[0]?.url) { const image = document.createElement('img'); image.className = 'news-detail-image'; image.src = optimizedImageUrl(photos[0].url, 1400); image.alt = photos[0].alt || article.title || 'Foto kegiatan dusun'; detailView.append(image); }
           detailView.append(meta, title, summary);
           const body = document.createElement('div'); body.className = 'news-detail-body'; body.textContent = article.body || '';
