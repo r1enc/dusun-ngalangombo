@@ -1233,3 +1233,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025e
  .hero-copy .hero-subtitle { margin-top:17px; }
  .hero-bottom { padding-top:clamp(150px,27vh,300px); }
 }
+.hero-copy h1 { align-self:center; max-width:940px; text-align:center; font-size:clamp(62px,6.1vw,96px); line-height:.94; font-weight:400; -webkit-text-stroke:.12px currentColor; }
+.hero-copy h1 .script-accent { -webkit-text-stroke:.32px currentColor; }
+.hero-copy .hero-subtitle { align-self:flex-start; width:auto; max-width:760px; margin:28px 0 0 10%; font:400 clamp(19px,1.5vw,23px)/1.35 var(--serif); letter-spacing:0; -webkit-text-stroke:0; }
+@media(max-width:920px) {
+ .hero-copy h1 { align-self:flex-start; max-width:740px; text-align:left; font-size:clamp(48px,9vw,72px); }
+ .hero-copy .hero-subtitle { width:100%; max-width:640px; margin:20px 0 0; font-size:clamp(18px,2.5vw,22px); }
+}
+@media(max-width:580px) {
+ .hero-copy h1 { max-width:520px; font-size:clamp(45px,12vw,60px); line-height:.96; }
+ .hero-copy .hero-subtitle { font-size:18px; }
+}
