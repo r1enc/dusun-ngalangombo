@@ -1398,6 +1398,21 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 .admin-date-day.selected { background: #183428; color: #f4f1e6; }
 .admin-date-today { width: 100%; margin-top: 9px; background: #e8e4d5; font-weight: 600; }
 
+/* Compact calendar with a true seven-column, centered date grid. */
+.admin-date-popover { width: min(292px, calc(100vw - 44px)); padding: 10px; }
+.admin-date-heading { grid-template-columns: 30px minmax(0,1fr) 30px; gap: 5px; margin-bottom: 7px; font-size: 13px; }
+.admin-date-heading button { display: grid; width: 30px; height: 30px; min-height: 30px !important; place-items: center; padding: 0 !important; font-size: 20px; }
+.admin-date-weekdays, .admin-date-days { grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; gap: 3px; }
+.admin-date-weekdays { margin-bottom: 5px; font-size: 10px; }
+.admin-date-days { max-height: none; overflow: visible; padding: 0; }
+.admin-date-day { display: grid !important; width: 31px; height: 31px; min-width: 31px; min-height: 31px !important; place-items: center; padding: 0 !important; border-radius: 50% !important; font-size: 12px !important; line-height: 1 !important; text-align: center; }
+.admin-date-today { min-height: 34px !important; margin-top: 8px; padding: 0 12px !important; border-radius: 999px !important; font-size: 12px !important; }
+.admin-dashboard-grid .admin-card .admin-date-popover button { color: #183428; }
+.admin-dashboard-grid .admin-card .admin-date-popover .admin-date-day.selected,
+.admin-dashboard-grid .admin-card .admin-date-popover .admin-date-today { background: #183428 !important; color: #f4f1e6 !important; }
+.admin-dashboard-grid .admin-card .admin-date-popover .admin-date-day:hover,
+.admin-dashboard-grid .admin-card .admin-date-popover .admin-date-heading button:hover { background: #e8e4d5 !important; color: #183428 !important; }
+
 /* Consistent page gutters and centered content boundaries on every route. */
 .page-hero, .page-content { width: min(100%, 1320px); margin-inline: auto; }
 .page-hero { padding-inline: clamp(20px, 5.8vw, 88px); }
