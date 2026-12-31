@@ -5,10 +5,11 @@ import { regions, site } from '../data/site';
 ---
 <SiteLayout title="Padukuhan Ngalangombo" description="Kenali Padukuhan Ngalangombo, wilayah, berita warga, usaha lokal, dan lokasi fasilitas dusun.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'WebSite', name: 'Ngalangombo', alternateName: 'Dusun Ngalangombo',
+    '@context': 'https://schema.org', '@type': 'WebSite', name: 'Padukuhan Ngalangombo', alternateName: 'Ngalangombo',
     url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id', inLanguage: 'id-ID',
-    description: 'Situs informasi Dusun Ngalangombo.', publisher: { '@type': 'Organization', name: 'Dusun Ngalangombo' },
-  })} />
+    description: 'Informasi wilayah, berita, usaha warga, dan kehidupan Padukuhan Ngalangombo.',
+    publisher: { '@type': 'Organization', name: 'Padukuhan Ngalangombo', url: import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id', logo: new URL('/images/ngalangombo-logo.webp', import.meta.env.PUBLIC_SITE_URL || 'https://ngalangombo.id').toString(), address: { '@type': 'PostalAddress', addressLocality: 'Dadapayu, Semanu', addressRegion: 'Daerah Istimewa Yogyakarta', addressCountry: 'ID' } },
+  }).replace(/</g, '\\u003c')} />
 
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
@@ -117,7 +118,7 @@ import { regions, site } from '../data/site';
         mapPlaces = placesResult.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
         renderRt();
         if (newsResults) for (const [index, item] of publishedNews.entries()) {
-          const row = document.createElement('a'); row.className = `home-news-row${index === 0 ? ' is-featured' : ''}`; row.href = `/berita/?slug=${encodeURIComponent(String(item.slug || item.id))}`;
+          const row = document.createElement('a'); row.className = `home-news-row${index === 0 ? ' is-featured' : ''}`; row.href = `/berita/${encodeURIComponent(String(item.slug || item.id))}/`;
           const photos = Array.isArray(item.images) && item.images.length ? item.images : item.image?.url ? [item.image] : [];
           if (photos.length > 1) { const image = document.createElement('div'); image.className = 'home-news-row-image'; mountPhotoCarousel(image, photos, 520); row.append(image); }
           else if (photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(photos[0].url), 360); image.alt = String(photos[0].alt || item.title || 'Foto berita dusun'); image.loading = 'lazy'; row.append(image); }

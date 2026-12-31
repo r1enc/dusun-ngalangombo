@@ -1,10 +1,70 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-export const prerender = true;
-import { news } from '../../data/site';
-export function getStaticPaths() { return news.map((article) => ({ params: { slug: article.slug }, props: { article } })); }
-const { article } = Astro.props;
+import { site } from '../../data/site';
+import { getPublishedBySlug } from '../../lib/public-content';
+import { optimizedImageUrl } from '../../lib/imagekit-url';
+
+export const prerender = false;
+const slug = Astro.params.slug || '';
+let article: Awaited<ReturnType<typeof getPublishedBySlug>> = null;
+let unavailable = false;
+try {
+  article = await getPublishedBySlug('news', slug);
+} catch {
+  unavailable = true;
+}
+Astro.response.status = article ? 200 : unavailable ? 503 : 404;
+const title = article?.title ? `${article.title} | Berita Ngalangombo` : unavailable ? 'Berita belum tersedia | Ngalangombo' : 'Berita tidak ditemukan | Ngalangombo';
+const description = article?.summary || `Berita dan catatan kegiatan warga Padukuhan Ngalangombo. ${site.address}.`;
+const photos = Array.isArray(article?.images) && article.images.length ? article.images : article?.image?.url ? [article.image] : [];
+const validPhotos = photos.filter((photo: any) => typeof photo?.url === 'string' && /^https:\/\//i.test(photo.url));
+const toDate = (value: any) => value?.toDate instanceof Function ? value.toDate() : typeof value === 'string' ? new Date(value) : value?.seconds ? new Date(value.seconds * 1000) : null;
+const publishedAt = toDate(article?.publishedAt);
+const updatedAt = toDate(article?.updatedAt) || publishedAt;
+const validPublishedAt = publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt : null;
+const validUpdatedAt = updatedAt && !Number.isNaN(updatedAt.getTime()) ? updatedAt : validPublishedAt;
+const dateText = validPublishedAt ? validPublishedAt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const pageUrl = new URL(Astro.url.pathname, import.meta.env.PUBLIC_SITE_URL || Astro.url.origin).toString();
+const articleSchema = article ? {
+  '@context': 'https://schema.org', '@type': 'NewsArticle', headline: article.title, description,
+  datePublished: validPublishedAt?.toISOString(), dateModified: validUpdatedAt?.toISOString(),
+  mainEntityOfPage: pageUrl, image: validPhotos.map((photo: any) => photo.url), articleBody: article.body || undefined,
+  author: { '@type': 'Organization', name: 'Pengurus Padukuhan Ngalangombo' },
+  publisher: { '@type': 'Organization', name: 'Padukuhan Ngalangombo', logo: { '@type': 'ImageObject', url: new URL('/favicon.png', pageUrl).toString() } },
+  articleSection: article.category || 'Berita dusun', inLanguage: 'id-ID',
+} : null;
+const breadcrumbSchema = article ? {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Beranda', item: new URL('/', pageUrl).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Berita', item: new URL('/berita/', pageUrl).toString() },
+    { '@type': 'ListItem', position: 3, name: article.title, item: pageUrl },
+  ],
+} : null;
 ---
-<SiteLayout title={`${article.title} | Berita Ngalangombo`} description={article.summary}>
-  <article class="page-content narrow"><header class="page-hero"><span class="eyebrow">{article.category}</span><h1>{article.title}</h1><p>{article.summary}</p><div class="detail-meta">{article.date} · Dusun Ngalangombo</div></header><div class="detail-body"><p>{article.body}</p></div><p><a class="text-link" href="/berita/">← Kembali ke berita</a></p></article>
+<SiteLayout title={title} description={description} image={validPhotos[0]?.url} noindex={!article} type="article" publishedTime={validPublishedAt?.toISOString()} modifiedTime={validUpdatedAt?.toISOString()}>
+  {article ? <article class="page-content narrow news-article-page">
+    <a class="text-link" href="/berita/">← Kembali ke berita</a>
+    <header class="page-hero">
+      <span class="eyebrow">{article.category || 'Berita dusun'}</span>
+      <h1>{article.title}</h1>
+      {dateText && <div class="detail-meta">{dateText} · ditulis oleh Pengurus Dusun</div>}
+      {article.summary && <p>{article.summary}</p>}
+    </header>
+    {validPhotos.length > 1 ? <div class="news-photo-gallery news-detail-image" data-news-gallery data-photos={JSON.stringify(validPhotos)} data-fallback-alt={article.title}>
+      <div class="news-photo-stage"><img class="news-photo-main" src={optimizedImageUrl(validPhotos[0].url, 1400)} alt={validPhotos[0].alt || article.title} /></div>
+      <div class="news-photo-thumbnails" aria-label="Foto berita">
+        {validPhotos.map((photo: any, index: number) => <button class:list={{ 'news-photo-thumb': true, active: index === 0 }} type="button" aria-label={`Tampilkan foto ${index + 1} dari ${validPhotos.length}`} aria-pressed={index === 0}><img src={optimizedImageUrl(photo.url, 220)} alt="" loading="lazy" /></button>)}
+      </div>
+    </div> : validPhotos[0] && <img class="news-detail-image" src={optimizedImageUrl(validPhotos[0].url, 1400)} alt={validPhotos[0].alt || article.title} />}
+    {article.body && <div class="detail-body"><p>{article.body}</p></div>}
+    <a class="text-link" href="/berita/">← Lihat berita lainnya</a>
+  </article> : <section class="page-content narrow"><div class="empty-state"><h1>{unavailable ? 'Berita belum dapat dimuat.' : 'Berita tidak ditemukan.'}</h1><p>{unavailable ? 'Coba buka kembali beberapa saat lagi.' : 'Berita ini mungkin sudah diarsipkan atau alamatnya berubah.'}</p><a class="pill-link" href="/berita/">Kembali ke berita →</a></div></section>}
+  {articleSchema && <script type="application/ld+json" set:html={JSON.stringify(articleSchema).replace(/</g, '\\u003c')} />}
+  {breadcrumbSchema && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c')} />}
+  <script>
+    import { mountPhotoGallery } from '../../lib/photo-carousel';
+    document.querySelectorAll<HTMLElement>('[data-news-gallery]').forEach((container) => {
+      try { mountPhotoGallery(container, JSON.parse(container.dataset.photos || '[]'), 1400, container.dataset.fallbackAlt || 'Foto berita'); } catch { /* SSR gallery remains available. */ }
+    });
+  </script>
 </SiteLayout>

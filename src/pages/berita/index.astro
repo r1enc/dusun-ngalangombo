@@ -40,7 +40,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
         };
         const first = filtered[0];
         if (featured) {
-          const card = document.createElement('a'); card.className = 'news-feature-card'; card.href = `/berita/?slug=${encodeURIComponent(String(first.slug || first.id))}`;
+          const card = document.createElement('a'); card.className = 'news-feature-card'; card.href = `/berita/${encodeURIComponent(String(first.slug || first.id))}/`;
           const image = document.createElement('div'); image.className = 'news-feature-image'; drawImage(image, first, 1100);
           const body = document.createElement('div'); body.className = 'news-feature-copy';
           const date = dateValue(first.publishedAt);
@@ -48,7 +48,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
           const title = document.createElement('strong'); title.textContent = first.title || 'Berita dusun'; body.append(meta, title); card.append(image, body); featured.append(card); featured.hidden = false;
         }
         for (const item of filtered.slice(1)) {
-          const card = document.createElement('a'); card.className = 'news-list-row'; card.href = `/berita/?slug=${encodeURIComponent(String(item.slug || item.id))}`;
+          const card = document.createElement('a'); card.className = 'news-list-row'; card.href = `/berita/${encodeURIComponent(String(item.slug || item.id))}/`;
           const body = document.createElement('span'); body.className = 'news-list-copy';
             const publishedDate = dateValue(item.publishedAt);
           const meta = document.createElement('span'); meta.textContent = `${publishedDate && !Number.isNaN(publishedDate.getTime()) ? publishedDate.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : ''} · ${item.category || 'Informasi'}`;

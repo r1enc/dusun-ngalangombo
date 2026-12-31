@@ -28,13 +28,14 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
             if (!mountPhotoCarousel(image, photos, 720) && photos[0]?.url) { const photo = document.createElement('img'); photo.src = optimizedImageUrl(photos[0].url, 720); photo.alt = photos[0].alt || item.title || item.name || 'Foto usaha warga'; photo.loading = 'lazy'; image.append(photo); }
             const body = document.createElement('div'); body.className = 'card-body';
             const category = document.createElement('span'); category.className = 'eyebrow'; category.textContent = item.category || 'UMKM warga';
-            const heading = document.createElement('h2'); heading.textContent = item.title || item.name || 'Usaha warga';
+            const heading = document.createElement('h2'); const detailLink = document.createElement('a'); detailLink.href = `/umkm/${encodeURIComponent(String(item.slug || item.id))}/`; detailLink.textContent = item.title || item.name || 'Usaha warga'; heading.append(detailLink);
             const summary = document.createElement('p'); summary.textContent = item.summary || '';
             const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'umkm-toggle'; toggle.textContent = 'Lihat keterangan +'; toggle.setAttribute('aria-expanded','false');
             const detail = document.createElement('div'); detail.className = 'umkm-detail'; detail.inert = true;
             const detailInner = document.createElement('div'); detailInner.className = 'umkm-detail-inner';
             const detailText = document.createElement('p'); detailText.textContent = item.body || item.description || '';
             if (detailText.textContent) detailInner.append(detailText);
+            const readMore = document.createElement('a'); readMore.className = 'text-link'; readMore.href = `/umkm/${encodeURIComponent(String(item.slug || item.id))}/`; readMore.textContent = 'Lihat halaman usaha →'; detailInner.append(readMore);
             if (Array.isArray(item.menuItems) && item.menuItems.length) {
               const menuSection = document.createElement('section'); menuSection.className = 'umkm-menu-section';
               const menuTitle = document.createElement('h3'); menuTitle.textContent = 'Menu';
