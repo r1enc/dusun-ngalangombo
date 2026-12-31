@@ -31,7 +31,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     if (!collections.has(collectionName)) return Response.json({ error: 'Jenis konten tidak dikenal.' }, { status: 400 });
     const title = String(body.title || '').trim();
     const slug = String(body.slug || '').trim().toLowerCase();
-    const status = body.status === 'published' ? 'published' : 'draft';
+    const status = body.status === 'published' ? 'published' : body.status === 'archived' ? 'archived' : 'draft';
     if (!title || title.length > 120) return Response.json({ error: 'Judul wajib diisi (maksimal 120 karakter).' }, { status: 400 });
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) return Response.json({ error: 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.' }, { status: 400 });
     const now = new Date().toISOString();
@@ -110,13 +110,17 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
       const title = String(body.title || '').trim();
       const slug = String(body.slug || '').trim().toLowerCase();
       if (!title || title.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) return Response.json({ error: 'Judul atau alamat halaman tidak valid.' }, { status: 400 });
-      const data: Record<string, unknown> = { title, name: title, slug, status: body.status === 'published' ? 'published' : 'draft', updatedAt: now, updatedBy: auth.admin.uid };
+      const status = body.status === 'published' ? 'published' : body.status === 'archived' ? 'archived' : 'draft';
+      const data: Record<string, unknown> = { title, name: title, slug, status, updatedAt: now, updatedBy: auth.admin.uid };
+      if (status === 'published') data.publishedAt = now;
       const category = String(body.category || '').trim().slice(0, 80);
       data.category = collectionName === 'mapPlaces' ? category : category || (collectionName === 'umkm' ? 'Usaha warga' : 'Informasi');
       if (collectionName === 'mapPlaces' && !['RT 01', 'RT 02', 'RT 03', 'RT 04'].includes(category)) return Response.json({ error: 'Pilih wilayah RT untuk tempat ini.' }, { status: 400 });
       data.summary = String(body.summary || '').trim().slice(0, 300);
       data.body = String(body.body || '').trim().slice(0, 12000);
-      if (collectionName === 'galleryAlbums' && typeof body.eventDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.eventDate)) data.eventDate = body.eventDate;
+      if (collectionName === 'galleryAlbums' && typeof body.eventDate === 'string') {
+        if (body.eventDate === '' || /^\d{4}-\d{2}-\d{2}$/.test(body.eventDate)) data.eventDate = body.eventDate;
+      }
       if (collectionName === 'mapPlaces') {
         const xPct = Number(body.xPct); const yPct = Number(body.yPct);
         if (!Number.isFinite(xPct) || !Number.isFinite(yPct) || xPct < 0 || xPct > 100 || yPct < 0 || yPct > 100) return Response.json({ error: 'Pilih posisi penanda di dalam peta.' }, { status: 400 });
@@ -126,7 +130,12 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
         const rawItems = Array.isArray(body.menuItems) ? body.menuItems.slice(0, 100) : [];
         data.menuItems = rawItems.map((item: any) => ({ name: String(item?.name || '').trim().slice(0, 100), price: Number(item?.price) })).filter((item: { name: string; price: number }) => item.name && Number.isFinite(item.price) && item.price >= 0);
         if (typeof body.publicContact === 'string') data.publicContact = body.publicContact.replace(/\D/g, '').slice(0, 20);
-        if (typeof body.mapUrl === 'string') data.mapUrl = body.mapUrl;
+        if (typeof body.mapUrl === 'string') {
+          if (body.mapUrl.trim()) {
+            try { const url = new URL(body.mapUrl); if (url.protocol !== 'https:') throw new Error(); data.mapUrl = url.toString(); }
+            catch { return Response.json({ error: 'Tautan lokasi harus berupa URL HTTPS yang valid.' }, { status: 400 }); }
+          } else data.mapUrl = '';
+        }
       }
       const rawImages = Array.isArray(body.images) ? body.images.slice(0, 12) : [];
       if (rawImages.length) {
@@ -137,7 +146,9 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
       return Response.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
     }
     const status = body.status === 'published' ? 'published' : 'archived';
-    await firestoreUpdate(request, auth.admin, collectionName, id, { status, updatedAt: now, updatedBy: auth.admin.uid });
+    const data: Record<string, unknown> = { status, updatedAt: now, updatedBy: auth.admin.uid };
+    if (status === 'published') data.publishedAt = now;
+    await firestoreUpdate(request, auth.admin, collectionName, id, data);
     return Response.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) { return firestoreErrorResponse(error); }
 };

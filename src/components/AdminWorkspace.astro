@@ -69,7 +69,7 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
         <p id="photo-selection-status" class="field-hint" aria-live="polite">Pilih sampai 12 foto. Jika lebih dari satu, foto berganti otomatis di situs.</p>
         <label for="content-alt">Deskripsi foto <span class="label-note">opsional · dipakai untuk semua foto</span></label><input id="content-alt" name="alt" maxlength="180" placeholder="Jelaskan isi foto untuk pembaca layar" />
       </div>
-      <label for="content-status">Publikasi</label><select id="content-status" name="status"><option value="draft">Simpan sebagai draft</option><option value="published">Terbitkan sekarang</option></select>
+      <label for="content-status">Publikasi</label><select id="content-status" name="status"><option value="draft">Simpan sebagai draft</option><option value="published">Terbitkan sekarang</option><option value="archived">Sembunyikan dari situs</option></select>
       <button class="admin-submit" type="submit">Simpan konten</button><p id="save-message" class="form-message" role="status" aria-live="polite"></p>
     </form>}
     {mode === 'collection' && <section class="admin-card admin-content-card" id="content-list" aria-labelledby="content-list-title">
@@ -250,14 +250,18 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
           makeAction('Edit konten', pencil, () => { window.location.assign(`/admin/unggah/?edit=${encodeURIComponent(String(item.id))}&collection=${encodeURIComponent(String(item.collection))}`); });
           const visibility = makeAction(status === 'published' ? 'Sembunyikan konten' : 'Tampilkan konten', status === 'published' ? eyeSlash : eye, async () => {
             visibility.disabled = true;
-            const response = await fetch('/api/admin/content', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collection: item.collection, id: item.id, status: status === 'published' ? 'archived' : 'published' }) });
-            const result = await response.json().catch(() => ({})); if (!response.ok) { if (statusMessage) statusMessage.textContent = result.error || 'Status konten gagal diubah.'; visibility.disabled = false; return; } await renderItems();
+            try {
+              const response = await fetch('/api/admin/content', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collection: item.collection, id: item.id, status: status === 'published' ? 'archived' : 'published' }) });
+              const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || 'Status konten gagal diubah.'); await renderItems();
+            } catch (error) { if (statusMessage) statusMessage.textContent = error instanceof Error ? error.message : 'Status konten gagal diubah.'; visibility.disabled = false; }
           });
           makeAction('Hapus konten', trash, async (event) => {
             if (!window.confirm(`Hapus “${String(item.title || item.name || 'konten')}” secara permanen?`)) return;
             const button = event.currentTarget as HTMLButtonElement; button.disabled = true;
-            const response = await fetch('/api/admin/content', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collection: item.collection, id: item.id, action: 'delete' }) });
-            const result = await response.json().catch(() => ({})); if (!response.ok) { if (statusMessage) statusMessage.textContent = result.error || 'Konten gagal dihapus.'; button.disabled = false; return; } await renderItems();
+            try {
+              const response = await fetch('/api/admin/content', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collection: item.collection, id: item.id, action: 'delete' }) });
+              const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || 'Konten gagal dihapus.'); await renderItems();
+            } catch (error) { if (statusMessage) statusMessage.textContent = error instanceof Error ? error.message : 'Konten gagal dihapus.'; button.disabled = false; }
           });
           row.append(actions);
           list.append(row);
@@ -283,7 +287,7 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
         const items = await readCollection(collection); const item = items.find((entry) => entry.id === id);
         if (!item) throw new Error('Konten tidak ditemukan.');
         typeField.value = collection; typeField.dispatchEvent(new Event('change', { bubbles: true })); updateFields();
-        const put = (selector: string, value: unknown, root: ParentNode = form) => { const field = root.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(selector); if (field && value !== undefined && value !== null) field.value = String(value); };
+        const put = (selector: string, value: unknown, root: ParentNode = form) => { const field = root.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(selector); if (field && value !== undefined && value !== null) { field.value = String(value); if (field instanceof HTMLSelectElement) field.dispatchEvent(new Event('change', { bubbles: true })); } };
         const fields = form.querySelector<HTMLElement>(`.content-fields[data-for~="${collection}"]`);
         put('[name="title"]', item.title || item.name); put('[name="slug"]', item.slug); put('[name="status"]', item.status); if (fields) { put('[name="category"]', item.category, fields); put('[name="summary"]', item.summary, fields); put('[name="body"]', item.body, fields); put('[name="publicContact"]', item.publicContact, fields); put('[name="mapUrl"]', item.mapUrl, fields); put('[name="xPct"]', item.xPct, fields); put('[name="yPct"]', item.yPct, fields); }
         if (collection === 'galleryAlbums' && typeof item.eventDate === 'string' && dateField && dateDisplay) { dateField.value = item.eventDate; dateDisplay.value = formatLongDate(new Date(`${item.eventDate}T12:00:00`)); }
@@ -308,7 +312,7 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) { saveMessage.textContent = 'Alamat halaman hanya boleh berisi huruf kecil, angka, dan tanda hubung.'; return; }
       const payload: Record<string, unknown> = { collection, title: String(values.get('title') || '').trim(), slug, status: String(values.get('status') || 'draft') };
       for (const key of ['category', 'summary', 'body', 'publicContact', 'mapUrl', 'eventDate']) {
-        const value = String(values.get(key) || '').trim(); if (value) payload[key] = value;
+        if (values.has(key)) payload[key] = String(values.get(key) || '').trim();
       }
       if (collection === 'umkm') {
         const names = values.getAll('menuName'); const prices = values.getAll('menuPrice');
