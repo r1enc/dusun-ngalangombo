@@ -1217,3 +1217,19 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025e
  .admin-map-picker .map-filter { flex:0 0 auto; }
  .admin-map-position-footer { align-items:flex-start; flex-direction:column; }
 }
+.hero { min-height:min(820px,calc(100svh - 76px)); background:#f4f1e6 url('/images/hero-ngalangombo.svg') center/cover no-repeat; color:var(--ink); isolation:isolate; }
+.hero::after { z-index:0; inset:0; background:linear-gradient(180deg,rgba(244,241,230,.9) 0%,rgba(244,241,230,.78) 58%,rgba(244,241,230,.58) 100%); }
+.hero-copy { display:flex; flex-direction:column; align-items:flex-start; padding:clamp(38px,5vw,72px) clamp(24px,5vw,64px) 42px; }
+.hero-copy h1 { width:100%; max-width:1100px; }
+.hero-copy .hero-subtitle { width:100%; max-width:1100px; margin-top:22px; }
+.hero-bottom { width:100%; margin-top:auto; padding-top:clamp(120px,22vh,270px); justify-content:flex-start; color:var(--ink); }
+.hero-bottom .eyebrow { display:none; }
+.hero-bottom .outline-link { border-color:var(--ink); color:var(--ink); background:rgba(244,241,230,.44); }
+.hero-bottom .outline-link:hover { background:var(--ink); color:var(--paper); }
+@media(max-width:920px) {
+ .hero { min-height:max(690px,calc(100svh - 76px)); background-position:center bottom; }
+ .hero::after { inset:0; background:linear-gradient(180deg,rgba(244,241,230,.91) 0%,rgba(244,241,230,.79) 60%,rgba(244,241,230,.56) 100%); }
+ .hero-copy { align-items:stretch; padding:clamp(30px,7vw,54px) 22px 28px; }
+ .hero-copy .hero-subtitle { margin-top:17px; }
+ .hero-bottom { padding-top:clamp(150px,27vh,300px); }
+}
