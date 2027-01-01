@@ -12,8 +12,8 @@ import { regions, site } from '../data/site';
   }).replace(/</g, '\\u003c')} />
 
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-scene hero-scene-desktop" aria-hidden="true"><img src="/images/hero-padukuhan-karst.svg" alt="" fetchpriority="high" /></div>
-    <div class="hero-scene hero-scene-mobile" aria-hidden="true"><img src="/images/hero-padukuhan-karst-mobile.svg" alt="" fetchpriority="high" /></div>
+    <div class="hero-scene hero-scene-desktop" aria-hidden="true"><img src="/images/hero-padukuhan-karst.svg" alt="" fetchpriority="high" data-scroll-parallax="0.12" /></div>
+    <div class="hero-scene hero-scene-mobile" aria-hidden="true"><img src="/images/hero-padukuhan-karst-mobile.svg" alt="" fetchpriority="high" data-scroll-parallax="0.08" /></div>
     <div class="hero-copy hero-copy-desktop">
       <h1 id="hero-title"><span>Satu <em class="script-accent">padukuhan,</em></span><span>banyak <em class="script-accent">cerita.</em></span></h1>
       <a class="outline-link" href="/profil/">Kenali padukuhan <span aria-hidden="true">→</span></a>
@@ -30,7 +30,7 @@ import { regions, site } from '../data/site';
         <a class="outline-link" href="/penduduk/">Data penduduk <span aria-hidden="true">→</span></a>
       </div>
       <div class="about-tree">
-        <svg class="tree-illustration" viewBox="0 0 520 390" role="img" aria-label="Satu batang dengan empat cabang wilayah RT">
+        <svg class="tree-illustration" data-scroll-parallax="0.07" viewBox="0 0 520 390" role="img" aria-label="Satu batang dengan empat cabang wilayah RT">
           <g fill="none" stroke="#eee7dc" stroke-width="2"><path d="M260 335q-8-70 0-132m0-4C223 160 166 123 101 111m159 82c-11-55-28-95-55-123m55 128c20-54 44-95 76-123m-76 128c56-44 114-72 181-84M250 168q-28-20-34-43m-44 6q-21-4-34-20m48 33q-7-25-1-39m64 48q20-22 21-43m-10 33q26-7 37-24m34 28q-4-27 7-40m-9 46q27-8 43-27m-101 109q-24-24-26-47m-42 24q-27-3-45-22m151 18q25-22 29-43m-13 35q28-3 45-20"/><path d="M246 336q-46 18-88 13m102-13q42 19 88 12M260 203q-22 57-20 133m21-124q20 60 21 124"/></g>
           <g fill="#c99673"><path d="M96 111q-15-18-11-32 18 8 18 24zm-28-28q-18-6-23-19 19 0 25 14zm70 34q-8-20-2-32 14 13 9 27zm98-49q-15-15-12-29 17 7 18 22zm-29 27q-19-5-25-18 18-2 26 12zm130-30q15-16 30-12-6 16-24 18zm30 25q18-8 30-1-10 14-27 11zm92 17q17-12 31-4-9 15-26 14zm26-31q14-14 27-11-5 16-21 18z"/></g>
           <g fill="#f4f1e6" stroke="#183428" stroke-width="3" paint-order="stroke" font-family="Outfit, sans-serif" font-size="14" font-weight="600" letter-spacing="1.1">
@@ -122,8 +122,8 @@ import { regions, site } from '../data/site';
         if (newsResults) for (const [index, item] of publishedNews.entries()) {
           const row = document.createElement('a'); row.className = `home-news-row${index === 0 ? ' is-featured' : ''}`; row.href = `/berita/${encodeURIComponent(String(item.slug || item.id))}/`;
           const photos = Array.isArray(item.images) && item.images.length ? item.images : item.image?.url ? [item.image] : [];
-          if (photos.length > 1) { const image = document.createElement('div'); image.className = 'home-news-row-image'; mountPhotoCarousel(image, photos, 520); row.append(image); }
-          else if (photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(photos[0].url), 360); image.alt = String(photos[0].alt || item.title || 'Foto berita dukuh'); image.loading = 'lazy'; row.append(image); }
+          if (photos.length > 1) { const image = document.createElement('div'); image.className = 'home-news-row-image'; image.dataset.scrollParallax = '0.035'; mountPhotoCarousel(image, photos, 520); row.append(image); }
+          else if (photos[0]?.url) { const image = document.createElement('img'); image.src = optimizedImageUrl(String(photos[0].url), 360); image.alt = String(photos[0].alt || item.title || 'Foto berita dukuh'); image.loading = 'lazy'; if (index === 0) image.dataset.scrollParallax = '0.035'; row.append(image); }
           const content = document.createElement('span'); content.className = 'home-news-row-copy';
           const title = document.createElement('strong'); title.textContent = String(item.title || 'Berita dukuh');
           const meta = document.createElement('span'); const date = (dateValue(item.eventDate) || dateValue(item.publishedAt)); meta.textContent = [item.category || 'Informasi', date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
@@ -131,19 +131,30 @@ import { regions, site } from '../data/site';
         }
       } catch { /* Bagian berita dan isi RT tetap kosong sampai data publik tersedia. */ }
     }
-    const hero = document.querySelector<HTMLElement>('.hero');
     const parallaxMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    if (hero && parallaxMotion.matches) {
+    if (parallaxMotion.matches) {
       let queued = false;
-      window.addEventListener('scroll', () => {
+      const updateParallax = () => {
+        queued = false;
+        const viewportHeight = window.innerHeight;
+        const mobileScale = window.matchMedia('(max-width: 767px)').matches ? 0.65 : 1;
+        const measurements = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-parallax]')).map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { element, center: rect.top + rect.height / 2, visible: rect.bottom > -120 && rect.top < viewportHeight + 120, speed: Number(element.dataset.scrollParallax || 0) * mobileScale };
+        });
+        for (const { element, center, visible, speed } of measurements) {
+          const offset = visible ? Math.max(-34, Math.min(34, (viewportHeight / 2 - center) * speed)) : 0;
+          element.style.setProperty('--scroll-parallax-y', `${offset.toFixed(1)}px`);
+        }
+      };
+      const scheduleParallax = () => {
         if (queued) return;
         queued = true;
-        requestAnimationFrame(() => {
-          const rect = hero.getBoundingClientRect();
-          if (rect.bottom > 0 && rect.top < window.innerHeight) hero.style.setProperty('--hero-parallax', `${Math.max(-24, Math.min(24, (window.scrollY - hero.offsetTop) * -.08))}px`);
-          queued = false;
-        });
-      }, { passive: true });
+        requestAnimationFrame(updateParallax);
+      };
+      window.addEventListener('scroll', scheduleParallax, { passive: true });
+      window.addEventListener('resize', scheduleParallax, { passive: true });
+      updateParallax();
     }
   </script>
 </SiteLayout>

@@ -1615,14 +1615,14 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-scene img { transform: none; will-change: auto; } }
 
-/* One continuous color field behind the RT chooser and its detail panel. */
+/* Restore the original solid palette around the RT chooser and detail panel. */
 .home-about::before, .home-about::after, .home-rt-detail::after, .site-footer::before { display: none !important; }
 .home-rt-experience {
   margin-top: 0;
-  padding-top: clamp(200px, 30vh, 300px);
+  padding-top: 0;
   border-top: 0;
   box-shadow: none !important;
-  background: linear-gradient(180deg, #183428 0%, #F4EFE6 100%) !important;
+  background: var(--paper) !important;
 }
 .home-rt-experience::before, .home-rt-experience::after { content: none !important; display: none !important; }
 .home-explore {
@@ -1637,12 +1637,19 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 .home-rt-heading h2,
 .home-rt-heading > span { color: var(--ink) !important; }
 .home-rt-detail {
-  background: rgba(59, 66, 38, 0.06) !important;
-  border-left: 1px solid rgba(59, 66, 38, 0.12);
+  background: #b8ad98 !important;
+  border-left: 0;
   box-shadow: none !important;
-  color: var(--ink) !important;
+  color: #211d17 !important;
 }
 .home-news { background: #F4EFE6 !important; }
-@media (max-width: 920px) {
-  .home-rt-experience { padding-top: clamp(200px, 30vh, 250px); }
+
+/* Subtle scroll parallax, limited to decorative layers on the homepage. */
+.hero-scene img { transform: translate3d(0,var(--scroll-parallax-y,0px),0) scale(1.12); }
+.tree-illustration { transform: translate3d(0,var(--scroll-parallax-y,0px),0); will-change: transform; }
+.home-news-row-image.photo-carousel { overflow: hidden; }
+.home-news-row-image.photo-carousel > img { transform: translate3d(0,var(--scroll-parallax-y,0px),0) scale(1.16); will-change: transform; }
+.home-news-row.is-featured > img[data-scroll-parallax] { transform: translate3d(0,var(--scroll-parallax-y,0px),0) scale(1.16); will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene img, .tree-illustration, .home-news-row-image.photo-carousel > img, .home-news-row.is-featured > img[data-scroll-parallax] { transform: none !important; will-change: auto; }
 }
