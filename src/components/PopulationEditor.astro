@@ -1,0 +1,86 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Data penduduk | Dashboard Admin">
+  <section class="admin-population-page">
+    <header class="admin-population-heading"><div><span class="eyebrow">DATA WARGA</span><h1>Data penduduk</h1><p>Catat jumlah agregat tanpa nama atau data pribadi warga. Isi data keseluruhan dan tiap RT secara terpisah.</p></div></header>
+    <form id="population-form" class="admin-card admin-population-form">
+      <label for="population-scope">Wilayah yang dicatat</label>
+      <select id="population-scope" name="scope"><option value="overall">Keseluruhan dukuh</option><option>RT 01</option><option>RT 02</option><option>RT 03</option><option>RT 04</option></select>
+      <p class="field-hint">Simpan angka total terlebih dahulu, lalu pilih tiap RT untuk mengisi rinciannya.</p>
+      <fieldset class="population-admin-group"><legend>Jumlah warga</legend><div class="population-admin-grid">
+        <label>Jumlah jiwa<input name="population" type="number" min="0" max="1000000" step="1" value="0" required /></label>
+        <label>Jumlah KK<input name="households" type="number" min="0" max="1000000" step="1" value="0" required /></label>
+        <label>Laki-laki<input name="male" type="number" min="0" max="1000000" step="1" value="0" required /></label>
+        <label>Perempuan<input name="female" type="number" min="0" max="1000000" step="1" value="0" required /></label>
+      </div></fieldset>
+      <fieldset class="population-admin-group"><legend>Kelompok usia</legend><div class="population-admin-grid">
+        <label>Anak-anak<input name="children" type="number" min="0" max="1000000" step="1" value="0" required /></label>
+        <label>Usia produktif<input name="productive" type="number" min="0" max="1000000" step="1" value="0" required /></label>
+        <label>Lansia<input name="elderly" type="number" min="0" max="1000000" step="1" value="0" required /></label>
+      </div></fieldset>
+      <fieldset class="population-admin-group"><legend>Pekerjaan</legend><p class="field-hint">Tambahkan jumlah warga untuk setiap jenis pekerjaan. Baris boleh dikosongkan.</p><div id="population-jobs" class="population-job-rows"></div><button id="population-add-job" class="admin-secondary-button" type="button">＋ Tambah pekerjaan</button></fieldset>
+      <div class="population-admin-actions"><button class="admin-submit" type="submit">Simpan data</button><p id="population-message" class="form-message" role="status" aria-live="polite"></p></div>
+    </form>
+  </section>
+  <script>
+    interface Job { name: string; count: number; }
+    interface Stats { population: number; male: number; female: number; households: number; ageGroups: { children: number; productive: number; elderly: number }; jobs: Job[]; }
+    const form = document.querySelector<HTMLFormElement>('#population-form');
+    const scopeField = document.querySelector<HTMLSelectElement>('#population-scope');
+    const jobsRoot = document.querySelector<HTMLElement>('#population-jobs');
+    const message = document.querySelector<HTMLElement>('#population-message');
+    const addJobButton = document.querySelector<HTMLButtonElement>('#population-add-job');
+    const numberKeys = ['population', 'households', 'male', 'female', 'children', 'productive', 'elderly'];
+    const blankStats = (): Stats => ({ population: 0, male: 0, female: 0, households: 0, ageGroups: { children: 0, productive: 0, elderly: 0 }, jobs: [] });
+    let saved: { overall?: Stats | null; regions?: Record<string, Stats> } = {};
+    const addJobRow = (job: Job = { name: '', count: 0 }) => {
+      if (!jobsRoot || jobsRoot.children.length >= 20) return;
+      const row = document.createElement('div'); row.className = 'population-job-row';
+      const nameLabel = document.createElement('label'); nameLabel.textContent = 'Jenis pekerjaan';
+      const name = document.createElement('input'); name.name = 'job-name'; name.maxLength = 80; name.placeholder = 'Contoh: petani'; name.value = job.name; nameLabel.append(name);
+      const countLabel = document.createElement('label'); countLabel.textContent = 'Jumlah warga';
+      const count = document.createElement('input'); count.name = 'job-count'; count.type = 'number'; count.min = '0'; count.max = '1000000'; count.step = '1'; count.value = String(job.count); countLabel.append(count);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'menu-remove-button'; remove.textContent = 'Hapus'; remove.setAttribute('aria-label', 'Hapus pekerjaan'); remove.addEventListener('click', () => row.remove());
+      row.append(nameLabel, countLabel, remove); jobsRoot.append(row);
+    };
+    const renderScope = () => {
+      if (!form || !scopeField) return;
+      const current = scopeField.value === 'overall' ? saved.overall : saved.regions?.[scopeField.value];
+      const data = current || blankStats();
+      for (const key of numberKeys) { const input = form.elements.namedItem(key) as HTMLInputElement | null; if (input) input.value = String(key === 'children' || key === 'productive' || key === 'elderly' ? data.ageGroups?.[key] || 0 : data[key as keyof Stats] || 0); }
+      jobsRoot?.replaceChildren();
+      (data.jobs?.length ? data.jobs : [{ name: '', count: 0 }]).forEach((job) => addJobRow(job));
+      if (message) message.textContent = current ? 'Data tersimpan. Perubahan belum disimpan.' : 'Belum ada data untuk wilayah ini.';
+    };
+    const load = async () => {
+      try {
+        const response = await fetch('/api/admin/population', { credentials: 'same-origin', cache: 'no-store' });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Gagal memuat data penduduk.');
+        saved = result.population || {};
+        renderScope();
+      } catch (error) { if (message) message.textContent = error instanceof Error ? error.message : 'Gagal memuat data penduduk.'; }
+    };
+    scopeField?.addEventListener('change', renderScope);
+    addJobButton?.addEventListener('click', () => addJobRow());
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity() || !scopeField) return;
+      const readNumber = (name: string) => Number((form.elements.namedItem(name) as HTMLInputElement).value || 0);
+      const jobs = Array.from(jobsRoot?.querySelectorAll<HTMLElement>('.population-job-row') || []).map((row) => ({ name: (row.querySelector<HTMLInputElement>('[name="job-name"]')?.value || '').trim(), count: Number(row.querySelector<HTMLInputElement>('[name="job-count"]')?.value || 0) })).filter((job) => job.name);
+      if (jobs.some((job) => !Number.isInteger(job.count) || job.count < 0)) { if (message) message.textContent = 'Jumlah pekerjaan harus berupa angka bulat nol atau lebih.'; return; }
+      const data: Stats = { population: readNumber('population'), households: readNumber('households'), male: readNumber('male'), female: readNumber('female'), ageGroups: { children: readNumber('children'), productive: readNumber('productive'), elderly: readNumber('elderly') }, jobs };
+      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]'); if (submit) submit.disabled = true;
+      if (message) message.textContent = 'Menyimpan…';
+      try {
+        const response = await fetch('/api/admin/population', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scope: scopeField.value, data }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Gagal menyimpan data.');
+        saved = result.population; renderScope(); if (message) message.textContent = 'Data penduduk berhasil disimpan dan ditampilkan di situs.';
+      } catch (error) { if (message) message.textContent = error instanceof Error ? error.message : 'Gagal menyimpan data.'; }
+      finally { if (submit) submit.disabled = false; }
+    });
+    load();
+  </script>
+</AdminLayout>

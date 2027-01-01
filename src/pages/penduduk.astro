@@ -2,9 +2,87 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import MapPanel from '../components/MapPanel.astro';
 ---
-<SiteLayout title="Data Penduduk Ngalangombo | Informasi Wilayah RT" description="Informasi publik wilayah dan data agregat warga Dukuh Ngalangombo.">
-  <header class="page-hero population-hero"><span class="eyebrow">[ DATA PENDUDUK ]</span><h1>Ngalangombo <em>dalam angka</em></h1><p>Hanya angka. Website ini tidak menyimpan nama, NIK, atau data pribadi warga.</p></header>
-  <section class="page-content population-empty"><div class="empty-state"><span class="empty-icon" aria-hidden="true">✳</span><h2>Data penduduk belum diisi.</h2><p>Jumlah warga per RT akan tampil di sini setelah dicatat pengurus dukuh.</p><a class="pill-link" href="/">Kembali ke beranda <span aria-hidden="true">→</span></a></div></section>
+<SiteLayout title="Data Penduduk Ngalangombo | Informasi Wilayah RT" description="Informasi agregat jumlah warga, keluarga, jenis kelamin, kelompok usia, dan pekerjaan di Padukuhan Ngalangombo.">
+  <header class="page-hero population-hero"><span class="eyebrow">[ DATA PENDUDUK ]</span><h1>Ngalangombo <em>dalam angka</em></h1><p>Statistik warga ditampilkan sebagai data agregat. Nama, NIK, dan data pribadi tidak dicatat di halaman ini.</p></header>
+  <section class="page-content population-data-section" aria-labelledby="population-data-title">
+    <div class="population-data-heading"><span class="eyebrow">[ RINGKASAN WARGA ]</span><h2 id="population-data-title">Dukuh dalam angka</h2><p id="population-scope-caption">Keseluruhan dukuh</p></div>
+    <div class="population-scope-tabs" role="group" aria-label="Pilih cakupan data penduduk">
+      <button type="button" data-population-scope="overall" aria-pressed="true">Semua RT</button>
+      <button type="button" data-population-scope="RT 01" aria-pressed="false">RT 01</button>
+      <button type="button" data-population-scope="RT 02" aria-pressed="false">RT 02</button>
+      <button type="button" data-population-scope="RT 03" aria-pressed="false">RT 03</button>
+      <button type="button" data-population-scope="RT 04" aria-pressed="false">RT 04</button>
+    </div>
+    <p id="population-data-status" class="population-data-status" role="status" aria-live="polite">Memuat data penduduk…</p>
+    <div id="population-dashboard" class="population-dashboard" hidden>
+      <div class="population-metrics"><article><span>Jumlah jiwa</span><strong id="population-total">0</strong></article><article><span>Jumlah KK</span><strong id="population-households">0</strong></article></div>
+      <div class="population-chart-grid">
+        <section class="population-chart-card" aria-labelledby="population-gender-title"><span class="eyebrow">KOMPOSISI WARGA</span><h3 id="population-gender-title">Jenis kelamin</h3><div class="population-chart-content"><div id="population-gender-chart" class="population-pie" role="img" aria-label="Grafik jenis kelamin"></div><ul id="population-gender-legend" class="population-chart-legend"></ul></div></section>
+        <section class="population-chart-card" aria-labelledby="population-age-title"><span class="eyebrow">SEBARAN USIA</span><h3 id="population-age-title">Kelompok usia</h3><div class="population-chart-content"><div id="population-age-chart" class="population-pie" role="img" aria-label="Grafik kelompok usia"></div><ul id="population-age-legend" class="population-chart-legend"></ul></div></section>
+      </div>
+      <section class="population-jobs-card" aria-labelledby="population-jobs-title"><span class="eyebrow">PROFIL WARGA</span><h3 id="population-jobs-title">Pekerjaan</h3><div id="population-jobs-list" class="population-jobs-list"></div></section>
+    </div>
+    <div id="population-empty" class="population-no-data" hidden><h3>Data wilayah ini belum diisi.</h3><p>Pengurus dapat menambahkan jumlah warga dan rinciannya melalui panel admin.</p></div>
+  </section>
   <section class="page-content population-map-intro"><span class="eyebrow">[ PETA WILAYAH RT ]</span><h2>Di mana tiap RT</h2><p>Pilih wilayah RT pada peta untuk menyorot wilayahnya.</p></section><MapPanel heading={false} />
   <section class="emergency-section"><div class="emergency-heading"><span class="eyebrow">[ DARURAT ]</span><h2>Nomor darurat</h2><p>Hubungi layanan darurat melalui nomor berikut.</p></div><div class="emergency-grid"><a href="tel:112"><strong>112</strong><span>Darurat umum</span></a><a href="tel:110"><strong>110</strong><span>Polisi</span></a><a href="tel:113"><strong>113</strong><span>Pemadam kebakaran</span></a><a href="tel:119"><strong>119</strong><span>Ambulans</span></a></div></section>
+  <script>
+    import { firebaseReady } from '../lib/firebase';
+    const status = document.querySelector<HTMLElement>('#population-data-status');
+    const dashboard = document.querySelector<HTMLElement>('#population-dashboard');
+    const empty = document.querySelector<HTMLElement>('#population-empty');
+    const caption = document.querySelector<HTMLElement>('#population-scope-caption');
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-population-scope]');
+    const number = (value: unknown) => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
+    let population: any = null;
+    let selectedScope = 'overall';
+    const format = (value: unknown) => number(value).toLocaleString('id-ID');
+    const renderPie = (chartId: string, legendId: string, parts: Array<{ label: string; count: number; color: string }>) => {
+      const chart = document.querySelector<HTMLElement>(`#${chartId}`);
+      const legend = document.querySelector<HTMLElement>(`#${legendId}`);
+      const total = parts.reduce((sum, part) => sum + part.count, 0);
+      if (!chart || !legend) return;
+      chart.setAttribute('aria-label', total ? `${parts.map((part) => `${part.label} ${format(part.count)}`).join(', ')}` : 'Belum ada rincian data');
+      chart.style.background = total ? `conic-gradient(${parts.map((part, index) => { const before = parts.slice(0, index).reduce((sum, item) => sum + item.count, 0) / total * 100; const after = before + part.count / total * 100; return `${part.color} ${before}% ${after}%`; }).join(', ')})` : '#e9e5d6';
+      legend.replaceChildren();
+      for (const part of parts) {
+        const item = document.createElement('li'); const swatch = document.createElement('i'); swatch.style.backgroundColor = part.color;
+        const text = document.createElement('span'); text.textContent = part.label; const count = document.createElement('strong'); count.textContent = format(part.count);
+        item.append(swatch, text, count); legend.append(item);
+      }
+    };
+    const render = () => {
+      const data = selectedScope === 'overall' ? population?.overall : population?.regions?.[selectedScope];
+      if (caption) caption.textContent = selectedScope === 'overall' ? 'Keseluruhan dukuh' : selectedScope;
+      buttons.forEach((button) => { const active = button.dataset.populationScope === selectedScope; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+      if (!data) { if (dashboard) dashboard.hidden = true; if (empty) empty.hidden = false; if (status) status.hidden = true; return; }
+      if (empty) empty.hidden = true; if (dashboard) dashboard.hidden = false; if (status) status.hidden = true;
+      const total = document.querySelector<HTMLElement>('#population-total'); const households = document.querySelector<HTMLElement>('#population-households');
+      if (total) total.textContent = format(data.population); if (households) households.textContent = format(data.households);
+      renderPie('population-gender-chart', 'population-gender-legend', [{ label: 'Laki-laki', count: number(data.male), color: '#183428' }, { label: 'Perempuan', count: number(data.female), color: '#c99673' }]);
+      renderPie('population-age-chart', 'population-age-legend', [{ label: 'Anak-anak', count: number(data.ageGroups?.children), color: '#c6d88a' }, { label: 'Produktif', count: number(data.ageGroups?.productive), color: '#52634e' }, { label: 'Lansia', count: number(data.ageGroups?.elderly), color: '#b8ad98' }]);
+      const jobsList = document.querySelector<HTMLElement>('#population-jobs-list'); jobsList?.replaceChildren();
+      const jobs = Array.isArray(data.jobs) ? data.jobs.filter((job: any) => job && String(job.name || '').trim()) : [];
+      if (!jobs.length && jobsList) { const note = document.createElement('p'); note.className = 'population-jobs-empty'; note.textContent = 'Rincian pekerjaan belum diisi.'; jobsList.append(note); }
+      const maxJob = Math.max(1, ...jobs.map((job: any) => number(job.count)));
+      for (const job of jobs) {
+        const row = document.createElement('div'); row.className = 'population-job-stat';
+        const label = document.createElement('div'); label.className = 'population-job-stat-label'; const name = document.createElement('span'); name.textContent = String(job.name); const count = document.createElement('strong'); count.textContent = `${format(job.count)} warga`; label.append(name, count);
+        const track = document.createElement('span'); track.className = 'population-job-track'; const bar = document.createElement('i'); bar.style.width = `${Math.max(3, number(job.count) / maxJob * 100)}%`; track.append(bar); row.append(label, track); jobsList?.append(row);
+      }
+    };
+    buttons.forEach((button) => button.addEventListener('click', () => { selectedScope = button.dataset.populationScope || 'overall'; render(); }));
+    const loadPopulation = async () => {
+      try {
+        if (!firebaseReady) throw new Error('Data penduduk belum tersedia.');
+        const [{ db }, { doc, getDoc }] = await Promise.all([import('../lib/firebase-public-db'), import('firebase/firestore/lite')]);
+        if (!db) throw new Error('Data penduduk belum tersedia.');
+        const snapshot = await getDoc(doc(db, 'populationStats', 'summary'));
+        population = snapshot.exists() ? snapshot.data() : null;
+        if (!population) { if (status) status.hidden = true; render(); return; }
+        render();
+      } catch { if (status) status.hidden = true; if (empty) empty.hidden = false; }
+    };
+    loadPopulation();
+  </script>
 </SiteLayout>

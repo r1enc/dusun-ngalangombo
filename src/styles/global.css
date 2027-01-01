@@ -1653,3 +1653,67 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 @media (prefers-reduced-motion: reduce) {
   .hero-scene img, .tree-illustration, .home-news-row-image.photo-carousel > img, .home-news-row.is-featured > img[data-scroll-parallax] { transform: none !important; will-change: auto; }
 }
+
+/* Population data editor and public aggregate dashboard. */
+.admin-population-page { width: min(100%, 1040px); margin: 0 auto; }
+.admin-population-heading { margin: 8px 0 24px; }
+.admin-population-heading h1 { margin: 8px 0 10px; font-size: clamp(36px,5vw,54px); }
+.admin-population-heading p { max-width: 660px; color: var(--muted); }
+.admin-population-form { width: 100%; max-width: none; margin: 0; padding: clamp(20px,3vw,34px); }
+.population-admin-group { min-width: 0; margin: 24px 0 0; padding: 18px; border: 1px solid rgba(24,52,40,.13); border-radius: 14px; background: #f7f4eb; }
+.population-admin-group legend { padding: 0 7px; font-weight: 700; }
+.population-admin-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.population-admin-grid label, .population-job-row label { margin: 0; }
+.population-job-rows { display: grid; gap: 10px; }
+.population-job-row { display: grid; grid-template-columns: minmax(0,1fr) 160px auto; gap: 12px; align-items: end; }
+.population-job-row label { display: block; }
+.population-job-row .menu-remove-button { min-height: 46px; margin: 0; }
+.admin-secondary-button { min-height: 42px; margin-top: 14px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font-weight: 600; cursor: pointer; }
+.population-admin-actions { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+.population-admin-actions .admin-submit { margin: 0; }
+.population-admin-actions .form-message { margin: 0; }
+.population-data-section { max-width: 1200px; }
+.population-data-heading { margin-bottom: 24px; }
+.population-data-heading h2 { margin: 10px 0 4px; font: 400 clamp(38px,5vw,58px)/1.05 var(--serif); }
+.population-data-heading > p:last-child { color: var(--muted); }
+.population-scope-tabs { display: flex; flex-wrap: wrap; gap: 9px; margin: 24px 0 28px; }
+.population-scope-tabs button { min-height: 44px; padding: 0 17px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: 500 14px var(--sans); cursor: pointer; transition: background-color .18s ease,color .18s ease,border-color .18s ease; }
+.population-scope-tabs button:hover, .population-scope-tabs button.active { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.population-data-status { color: var(--muted); }
+.population-dashboard[hidden], .population-no-data[hidden] { display: none; }
+.population-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
+.population-metrics article, .population-chart-card, .population-jobs-card { padding: clamp(19px,3vw,28px); border: 1px solid rgba(24,52,40,.1); border-radius: 18px; background: #fffefa; }
+.population-metrics article { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.population-metrics article span { color: var(--muted); font-weight: 600; }
+.population-metrics article strong { font: 400 clamp(36px,5vw,56px)/1 var(--serif); color: var(--ink); }
+.population-chart-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.population-chart-card h3, .population-jobs-card h3 { margin: 8px 0 20px; font: 400 30px/1.1 var(--serif); }
+.population-chart-content { display: flex; align-items: center; gap: clamp(18px,4vw,38px); }
+.population-pie { flex: 0 0 150px; width: 150px; aspect-ratio: 1; border: 1px solid rgba(24,52,40,.12); border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.population-chart-legend { display: grid; gap: 12px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.population-chart-legend li { display: grid; grid-template-columns: 12px minmax(0,1fr) auto; gap: 9px; align-items: center; color: #4f594f; font-size: 13px; }
+.population-chart-legend i { width: 11px; height: 11px; border-radius: 3px; }
+.population-chart-legend strong { color: var(--ink); }
+.population-jobs-card { margin-top: 14px; }
+.population-jobs-list { display: grid; gap: 15px; }
+.population-job-stat-label { display: flex; justify-content: space-between; gap: 14px; margin-bottom: 6px; font-size: 14px; }
+.population-job-stat-label strong { color: var(--muted); font-size: 12px; }
+.population-job-track { display: block; height: 7px; overflow: hidden; border-radius: 999px; background: #e9e5d6; }
+.population-job-track i { display: block; height: 100%; border-radius: inherit; background: #52634e; }
+.population-jobs-empty, .population-no-data p { margin-bottom: 0; color: var(--muted); }
+.population-no-data { padding: 24px; border: 1px solid rgba(24,52,40,.1); border-radius: 16px; background: #fffefa; }
+.population-no-data h3 { margin-bottom: 6px; font: 400 27px/1.15 var(--serif); }
+@media (max-width: 720px) {
+  .population-admin-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .population-job-row { grid-template-columns: minmax(0,1fr) 120px auto; gap: 8px; }
+  .population-chart-grid { grid-template-columns: 1fr; }
+  .population-chart-content { justify-content: flex-start; }
+  .population-pie { flex-basis: 128px; width: 128px; }
+}
+@media (max-width: 480px) {
+  .population-metrics { gap: 9px; }
+  .population-metrics article { align-items: flex-start; flex-direction: column; gap: 8px; padding: 17px; }
+  .population-job-row { grid-template-columns: minmax(0,1fr) 100px; }
+  .population-job-row .menu-remove-button { grid-column: 1/-1; justify-self: start; min-height: 38px; }
+  .population-admin-actions { align-items: flex-start; flex-direction: column; }
+}
