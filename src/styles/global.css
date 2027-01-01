@@ -1511,7 +1511,7 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 }
 .hero::before, .hero::after { display: none; }
 .hero-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.hero-scene img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.hero-scene img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; transform: translate3d(0,var(--hero-parallax,0px),0) scale(1.06); will-change: transform; }
 .hero-scene-mobile { display: none; }
 .hero .hero-copy {
   position: relative;
@@ -1564,3 +1564,4 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
     background: linear-gradient(90deg, var(--paper) 0, #ded9cb 72px, #c9c1ad 165px, #b8ad98 265px);
   }
 }
+@media (prefers-reduced-motion: reduce) { .hero-scene img { transform: none; will-change: auto; } }

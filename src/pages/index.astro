@@ -132,8 +132,8 @@ import { regions, site } from '../data/site';
       } catch { /* Bagian berita dan isi RT tetap kosong sampai data publik tersedia. */ }
     }
     const hero = document.querySelector<HTMLElement>('.hero');
-    const desktopMotion = window.matchMedia('(min-width: 921px) and (prefers-reduced-motion: no-preference)');
-    if (hero && desktopMotion.matches) {
+    const parallaxMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    if (hero && parallaxMotion.matches) {
       let queued = false;
       window.addEventListener('scroll', () => {
         if (queued) return;
