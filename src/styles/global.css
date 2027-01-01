@@ -1619,15 +1619,21 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 .home-about::before, .home-about::after, .home-rt-detail::after, .site-footer::before { display: none !important; }
 .home-rt-experience {
   padding-top: clamp(32px, 4vw, 64px);
-  background: linear-gradient(180deg, #1B2A22 0%, #3B4226 18%, #7C8464 42%, #CFC6B4 68%, #F4EFE6 100%) !important;
+  background: linear-gradient(180deg, #3B4226 0%, #F4EFE6 100%) !important;
 }
 .home-explore {
   background: transparent !important;
   box-shadow: none !important;
 }
+.home-explore > .eyebrow,
+.home-explore .section-heading h2,
+.home-explore .section-heading p,
+.home-rt-detail .eyebrow,
+.home-rt-heading h2,
+.home-rt-heading > span { color: #F4EFE6 !important; }
 .home-rt-detail {
-  background: rgba(59, 66, 38, 0.08) !important;
-  border-left: 1px solid rgba(59, 66, 38, 0.14);
+  background: rgba(59, 66, 38, 0.06) !important;
+  border-left: 1px solid rgba(59, 66, 38, 0.12);
   box-shadow: none !important;
 }
 .home-news { background: #F4EFE6 !important; }
