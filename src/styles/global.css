@@ -1548,6 +1548,18 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 }
 .hero .hero-copy .outline-link:hover { background: #f4f1e6; }
 .home-rt-experience { background: var(--paper); }
+.home-about { position: relative; z-index: 2; }
+.home-about::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: -88px;
+  left: 0;
+  height: 152px;
+  background: linear-gradient(180deg, var(--ink) 0%, rgba(24,52,40,.9) 22%, rgba(24,52,40,.48) 58%, rgba(24,52,40,0) 100%);
+  pointer-events: none;
+}
 .home-rt-detail {
   background: linear-gradient(180deg, var(--paper) 0, #ded9cb 62px, #c9c1ad 138px, #b8ad98 220px);
 }
