@@ -51,7 +51,7 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
         <label for="umkm-category">Jenis usaha</label><input id="umkm-category" name="category" maxlength="80" placeholder="Kuliner, kerajinan, jasa…" />
         <label for="umkm-summary">Deskripsi singkat</label><textarea id="umkm-summary" name="summary" rows="3" maxlength="300" placeholder="Apa yang ditawarkan?"></textarea>
         <label for="umkm-body">Detail usaha</label><textarea id="umkm-body" name="body" rows="4" maxlength="12000" placeholder="Jam buka dan informasi tambahan"></textarea>
-        <fieldset class="umkm-menu-editor"><legend>Menu atau produk</legend><p class="field-hint">Tambahkan nama dan harga yang akan terlihat saat pengunjung membuka keterangan usaha.</p><div id="umkm-menu-rows"></div><button id="umkm-menu-add" class="menu-add-button" type="button">＋ Tambah menu</button></fieldset>
+        <fieldset class="umkm-menu-editor"><legend>Menu atau produk</legend><p class="field-hint">Tambahkan nama, harga, dan foto tiap menu. Foto di bawah ini ditampilkan bersama item menu.</p><div id="umkm-menu-rows"></div><button id="umkm-menu-add" class="menu-add-button" type="button">＋ Tambah menu</button></fieldset>
         <label for="umkm-contact">WhatsApp usaha <span class="label-note">opsional, format 628…</span></label><input id="umkm-contact" name="publicContact" inputmode="tel" placeholder="6281234567890" />
         <label for="umkm-map">Tautan Google Maps <span class="label-note">opsional</span></label><input id="umkm-map" name="mapUrl" type="url" placeholder="https://maps.app.goo.gl/…" />
       </div>
@@ -78,7 +78,7 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
       </div>
 
       <div class="content-fields content-media" data-for="news umkm galleryAlbums" data-shared="media">
-        <label for="content-image">Foto <span class="label-note">bisa pilih beberapa · maks. 8 MB per foto</span></label><input id="content-image" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple />
+        <label for="content-image">Foto <span id="content-photo-note" class="label-note">bisa pilih beberapa · maks. 8 MB per foto</span></label><input id="content-image" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple />
         <p id="photo-selection-status" class="field-hint" aria-live="polite">Pilih sampai 12 foto. Jika lebih dari satu, foto berganti otomatis di situs.</p>
         <div id="existing-photo-manager" class="existing-photo-manager" hidden><span>Foto yang sudah diunggah</span><div id="existing-photo-list" class="existing-photo-list"></div></div>
         <label for="content-alt">Deskripsi foto <span class="label-note">opsional · dipakai untuk semua foto</span></label><input id="content-alt" name="alt" maxlength="180" placeholder="Jelaskan isi foto untuk pembaca layar" />
@@ -112,8 +112,18 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
     const photoSelectionStatus = document.querySelector<HTMLElement>('#photo-selection-status');
     const existingPhotoManager = document.querySelector<HTMLElement>('#existing-photo-manager');
     const existingPhotoList = document.querySelector<HTMLElement>('#existing-photo-list');
+    const photoNote = document.querySelector<HTMLElement>('#content-photo-note');
     type PhotoRecord = { fileId?: string; url: string; width?: number; height?: number; alt?: string };
     let retainedImages: PhotoRecord[] = [];
+    async function uploadAdminPhoto(file: File, fileName: string, collection: string, kind: 'cover' | 'menu', alt: string): Promise<PhotoRecord> {
+      const data = new FormData(); data.append('file', file); data.append('fileName', fileName); data.append('collection', collection); data.append('kind', kind);
+      let response: Response;
+      try { response = await fetch('/api/admin/image-upload', { method: 'POST', credentials: 'same-origin', body: data }); }
+      catch { throw new Error(`Koneksi ke server gagal saat mengunggah ${kind === 'cover' ? 'foto cover' : 'foto menu'}. Coba lagi.`); }
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.image?.url) throw new Error(result.error || `Foto ${kind === 'cover' ? 'cover' : 'menu'} gagal diunggah.`);
+      return { ...result.image, alt };
+    }
     const renderExistingPhotos = () => {
       if (!existingPhotoManager || !existingPhotoList) return;
       existingPhotoManager.hidden = retainedImages.length === 0; existingPhotoList.replaceChildren();
@@ -255,13 +265,21 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
     mapPicker?.addEventListener('mapviewchange', paintPickedMarker);
     mapPositionClear?.addEventListener('click', () => { if (mapXField) mapXField.value = ''; if (mapYField) mapYField.value = ''; paintPickedMarker(); if (mapPositionStatus) mapPositionStatus.textContent = 'Belum memilih titik.'; });
     form?.addEventListener('reset', () => { requestAnimationFrame(() => { paintPickedMarker(); if (mapPositionStatus) mapPositionStatus.textContent = 'Belum memilih titik.'; }); });
-    const addMenuRow = () => {
+    const addMenuRow = (initial: { name?: string; price?: number; photo?: PhotoRecord; image?: PhotoRecord } = {}) => {
       if (!menuRows) return;
       const row = document.createElement('div'); row.className = 'umkm-menu-input-row';
-      const name = document.createElement('input'); name.name = 'menuName'; name.placeholder = 'Nama menu atau produk'; name.maxLength = 100; name.setAttribute('aria-label','Nama menu atau produk');
-      const price = document.createElement('input'); price.name = 'menuPrice'; price.type = 'number'; price.min = '0'; price.step = '500'; price.inputMode = 'numeric'; price.placeholder = 'Harga (Rp)'; price.setAttribute('aria-label','Harga dalam rupiah');
+      const name = document.createElement('input'); name.name = 'menuName'; name.placeholder = 'Nama menu atau produk'; name.maxLength = 100; name.value = initial.name || ''; name.setAttribute('aria-label','Nama menu atau produk');
+      const price = document.createElement('input'); price.name = 'menuPrice'; price.type = 'number'; price.min = '0'; price.step = '500'; price.inputMode = 'numeric'; price.placeholder = 'Harga (Rp)'; price.value = initial.price === undefined ? '' : String(initial.price); price.setAttribute('aria-label','Harga dalam rupiah');
+      const photoLabel = document.createElement('label'); photoLabel.className = 'umkm-menu-photo-label'; photoLabel.textContent = 'Foto menu (opsional)';
+      const photoInput = document.createElement('input'); photoInput.name = 'menuPhoto'; photoInput.type = 'file'; photoInput.accept = 'image/jpeg,image/png,image/webp,image/avif'; photoInput.setAttribute('aria-label', `Foto untuk ${initial.name || 'menu ini'}`);
+      const preview = document.createElement('img'); preview.className = 'umkm-menu-photo-preview'; preview.alt = ''; preview.hidden = true;
+      const savedPhoto = initial.photo || initial.image;
+      if (savedPhoto?.url) { row.dataset.menuPhoto = JSON.stringify(savedPhoto); preview.src = savedPhoto.url; preview.hidden = false; }
+      const removePhoto = document.createElement('button'); removePhoto.type = 'button'; removePhoto.className = 'umkm-menu-photo-remove'; removePhoto.textContent = 'Hapus foto'; removePhoto.hidden = !savedPhoto?.url;
+      removePhoto.addEventListener('click', () => { delete row.dataset.menuPhoto; photoInput.value = ''; preview.removeAttribute('src'); preview.hidden = true; removePhoto.hidden = true; });
+      photoInput.addEventListener('change', () => { const file = photoInput.files?.[0]; if (!file) return; preview.src = URL.createObjectURL(file); preview.hidden = false; removePhoto.hidden = false; delete row.dataset.menuPhoto; });
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'menu-remove-button'; remove.setAttribute('aria-label','Hapus baris menu'); remove.textContent = '×'; remove.addEventListener('click', () => row.remove());
-      row.append(name, price, remove); menuRows.append(row);
+      photoLabel.append(photoInput); row.append(name, price, remove, photoLabel, preview, removePhoto); menuRows.append(row);
     };
     addMenuButton?.addEventListener('click', addMenuRow);
     const updateFields = () => {
@@ -271,6 +289,12 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
         section.hidden = !active;
         section.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[name]').forEach((input) => { input.disabled = !active; input.required = active && (input.id === 'place-map'); });
       });
+      if (photoField) {
+        const singleCover = type === 'umkm';
+        photoField.multiple = !singleCover;
+        if (photoNote) photoNote.textContent = singleCover ? 'foto ini menjadi cover usaha · maks. 8 MB' : 'bisa pilih beberapa · maks. 8 MB per foto';
+        if (photoSelectionStatus) photoSelectionStatus.textContent = singleCover ? 'Pilih satu foto cover. Foto menu diunggah pada baris menu masing-masing.' : 'Pilih sampai 12 foto. Jika lebih dari satu, foto berganti otomatis di situs.';
+      }
       if (typeHint) typeHint.textContent = hints[type] || '';
       if (saveMessage) saveMessage.textContent = '';
     };
@@ -354,7 +378,7 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
         if (collection === 'news' && typeof item.eventDate === 'string' && newsDateField && newsDateDisplay) { newsDateField.value = item.eventDate; newsDateDisplay.value = formatLongDate(new Date(item.eventDate + 'T12:00:00')); }
         retainedImages = (Array.isArray(item.images) && item.images.length ? item.images : item.image?.url ? [item.image] : []).filter((photo: any) => typeof photo?.url === 'string').map((photo: any) => ({ fileId: String(photo.fileId || ''), url: photo.url, width: Number(photo.width) || 0, height: Number(photo.height) || 0, alt: String(photo.alt || '') }));
         renderExistingPhotos();
-        if (collection === 'umkm' && Array.isArray(item.menuItems)) { menuRows?.replaceChildren(); for (const menu of item.menuItems as Array<{name?: string;price?: number}>) { addMenuRow(); const row = menuRows?.lastElementChild; const name = row?.querySelector<HTMLInputElement>('[name="menuName"]'); const price = row?.querySelector<HTMLInputElement>('[name="menuPrice"]'); if (name) name.value = menu.name || ''; if (price) price.value = String(menu.price ?? ''); } }
+        if (collection === 'umkm' && Array.isArray(item.menuItems)) { menuRows?.replaceChildren(); for (const menu of item.menuItems as Array<{name?: string;price?: number;photo?: PhotoRecord;image?: PhotoRecord}>) addMenuRow(menu); }
         const heading = form.querySelector('.admin-page-title'); if (heading) heading.textContent = 'Edit konten';
         const submit = form.querySelector<HTMLButtonElement>('.admin-submit'); if (submit) submit.textContent = 'Simpan perubahan';
         form.dataset.editId = id; form.dataset.editCollection = collection;
@@ -378,8 +402,17 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
         if (values.has(key)) payload[key] = String(values.get(key) || '').trim();
       }
       if (collection === 'umkm') {
-        const names = values.getAll('menuName'); const prices = values.getAll('menuPrice');
-        payload.menuItems = names.map((value, index) => { const rawPrice = String(prices[index] || '').trim(); return { name: String(value).trim(), price: rawPrice ? Number(rawPrice) : Number.NaN }; }).filter((item) => item.name && Number.isFinite(item.price) && item.price >= 0);
+        const rows = Array.from(menuRows?.querySelectorAll<HTMLElement>('.umkm-menu-input-row') || []);
+        const drafts = rows.map((row) => {
+          const name = (row.querySelector<HTMLInputElement>('[name="menuName"]')?.value || '').trim();
+          const rawPrice = (row.querySelector<HTMLInputElement>('[name="menuPrice"]')?.value || '').trim();
+          const file = row.querySelector<HTMLInputElement>('[name="menuPhoto"]')?.files?.[0];
+          let photo: PhotoRecord | undefined;
+          try { photo = row.dataset.menuPhoto ? JSON.parse(row.dataset.menuPhoto) : undefined; } catch { photo = undefined; }
+          return { name, price: rawPrice ? Number(rawPrice) : Number.NaN, file, photo };
+        }).filter((item) => item.name);
+        if (drafts.some((item) => !Number.isFinite(item.price) || item.price < 0)) { saveMessage.textContent = 'Isi harga berupa angka nol atau lebih untuk setiap menu yang diberi nama.'; return; }
+        payload.menuItems = drafts.map(({ name, price, photo }) => ({ name, price, ...(photo ? { photo } : {}) }));
       }
       if (collection === 'mapPlaces') {
         payload.xPct = Number(values.get('xPct'));
@@ -390,30 +423,39 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
       const files = values.getAll('images').filter((file): file is File => file instanceof File && file.size > 0);
       const photoAlt = String(values.get('alt') || '').trim();
       const editing = form.dataset.editId && form.dataset.editCollection === collection;
-      if (files.length + (editing ? retainedImages.length : 0) > 12) { saveMessage.textContent = 'Maksimal 12 foto untuk satu konten.'; return; }
+      if (collection !== 'umkm' && files.length + (editing ? retainedImages.length : 0) > 12) { saveMessage.textContent = 'Maksimal 12 foto untuk satu konten.'; return; }
+      if (collection === 'umkm' && files.length > 1) { saveMessage.textContent = 'Pilih satu foto cover. Foto tambahan dapat dipasang pada setiap menu.'; return; }
       if (files.some((file) => !['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type) || file.size > 8 * 1024 * 1024)) { saveMessage.textContent = 'Setiap foto harus JPG, PNG, WebP, atau AVIF maksimal 8 MB.'; return; }
-      if (files.length) {
-        const uploadedImages: Array<{ fileId: string; url: string; width: number; height: number; alt: string }> = [];
-        try {
-          for (const [index, file] of files.entries()) {
-            saveMessage.textContent = `Mengunggah foto ${index + 1} dari ${files.length}…`;
-            const authResponse = await fetch('/api/admin/imagekit-auth', { method: 'POST', credentials: 'same-origin' }); const signed = await authResponse.json();
-            if (!authResponse.ok) throw new Error(signed.error || 'Token ImageKit gagal dibuat.');
-            const upload = new FormData(); upload.append('file', file); upload.append('fileName', `${slug}-${index + 1}-${file.name}`); upload.append('publicKey', import.meta.env.PUBLIC_IMAGEKIT_PUBLIC_KEY || '');
-            upload.append('signature', signed.signature); upload.append('token', signed.token); upload.append('expire', String(signed.expire)); upload.append('folder', `ngalangombo/${collection}`); upload.append('useUniqueFileName', 'true');
-            const response = await fetch('https://upload.imagekit.io/api/v1/files/upload', { method: 'POST', body: upload }); const asset = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(asset.message || `Upload foto ${index + 1} gagal.`);
-            uploadedImages.push({ fileId: asset.fileId, url: asset.url, width: asset.width, height: asset.height, alt: photoAlt || String(values.get('title') || 'Foto kegiatan warga').trim() });
-          }
-          payload.images = uploadedImages;
-          payload.image = uploadedImages[0];
-        } catch (error) { saveMessage.textContent = error instanceof Error ? error.message : 'Upload foto gagal.'; return; }
-      }
+      const menuDrafts = collection === 'umkm' ? Array.from(menuRows?.querySelectorAll<HTMLElement>('.umkm-menu-input-row') || []).map((row) => ({ name: (row.querySelector<HTMLInputElement>('[name="menuName"]')?.value || '').trim(), file: row.querySelector<HTMLInputElement>('[name="menuPhoto"]')?.files?.[0] })).filter((item) => item.name) : [];
+      const menuFiles = menuDrafts.map((item) => item.file).filter((file): file is File => Boolean(file));
+      if (menuFiles.length > 12) { saveMessage.textContent = 'Maksimal 12 foto menu untuk satu usaha.'; return; }
+      if (menuFiles.some((file) => !['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type) || file.size > 8 * 1024 * 1024)) { saveMessage.textContent = 'Foto menu harus JPG, PNG, WebP, atau AVIF maksimal 8 MB.'; return; }
+      try {
+        const title = String(values.get('title') || 'Usaha warga').trim();
+        const uploadedImages: PhotoRecord[] = [];
+        for (const [index, file] of files.entries()) {
+          saveMessage.textContent = `Mengunggah foto cover ${index + 1} dari ${files.length}…`;
+          uploadedImages.push(await uploadAdminPhoto(file, `${slug}-cover-${index + 1}-${file.name}`, collection, 'cover', photoAlt || title));
+        }
+        if (files.length) { payload.images = uploadedImages; payload.image = uploadedImages[0]; }
+        if (collection === 'umkm') {
+          const baseItems = payload.menuItems as Array<{ name: string; price: number; photo?: PhotoRecord }>;
+          let uploadedCount = 0;
+          payload.menuItems = await Promise.all(baseItems.map(async (item, index) => {
+            const draft = menuDrafts[index];
+            if (!draft?.file) return item;
+            uploadedCount += 1; saveMessage.textContent = `Mengunggah foto menu ${uploadedCount} dari ${menuFiles.length}…`;
+            const photo = await uploadAdminPhoto(draft.file, `${slug}-menu-${uploadedCount}-${draft.file.name}`, collection, 'menu', `${item.name} · ${title}`);
+            return { ...item, photo };
+          }));
+        }
+      } catch (error) { saveMessage.textContent = error instanceof Error ? error.message : 'Upload foto gagal.'; return; }
       try {
         const editing = form.dataset.editId && form.dataset.editCollection === collection;
         if (editing) {
           payload.action = 'edit'; payload.id = form.dataset.editId; payload.replaceImages = true;
-          payload.images = [...retainedImages, ...((payload.images as PhotoRecord[] | undefined) || [])];
+          const newlyUploaded = (payload.images as PhotoRecord[] | undefined) || [];
+          payload.images = collection === 'umkm' ? (newlyUploaded.length ? newlyUploaded : retainedImages.slice(0, 1)) : [...retainedImages, ...newlyUploaded];
           payload.image = (payload.images as PhotoRecord[])[0] || null;
         }
         const response = await fetch('/api/admin/content', { method: editing ? 'PATCH' : 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });

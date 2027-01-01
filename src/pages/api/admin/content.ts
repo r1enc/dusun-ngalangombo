@@ -4,6 +4,11 @@ import { verifyAdminSession } from '../../../lib/firebase/verifyAdmin';
 
 const collections = new Set(['news', 'umkm', 'galleryAlbums', 'mapPlaces']);
 
+function menuPhoto(value: any) {
+  if (!value || typeof value.url !== 'string' || !/^https:\/\//i.test(value.url)) return null;
+  return { fileId: String(value.fileId || '').slice(0, 180), url: value.url, width: Number(value.width) || 0, height: Number(value.height) || 0, alt: String(value.alt || '').slice(0, 180) };
+}
+
 async function authorize(request: Request, locals: App.Locals) {
   const admin = await verifyAdminSession(request, (locals as any).runtime?.env);
   if (admin.verified) return { ok: true as const, admin };
@@ -57,7 +62,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
       const menuItems = rawItems.map((item: any) => ({
         name: String(item?.name || '').trim().slice(0, 100),
         price: Number(item?.price),
-      })).filter((item: { name: string; price: number }) => item.name && Number.isFinite(item.price) && item.price >= 0 && item.price <= 999999999999);
+        photo: menuPhoto(item?.photo || item?.image),
+      })).filter((item: { name: string; price: number }) => item.name && Number.isFinite(item.price) && item.price >= 0 && item.price <= 999999999999).map(({ photo, ...item }: any) => photo ? { ...item, photo } : item);
       data.menuItems = menuItems;
       if (typeof body.publicContact === 'string') data.publicContact = body.publicContact.replace(/\D/g, '').slice(0, 20);
       if (typeof body.mapUrl === 'string' && body.mapUrl.trim()) {
@@ -129,7 +135,7 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
       }
       if (collectionName === 'umkm') {
         const rawItems = Array.isArray(body.menuItems) ? body.menuItems.slice(0, 100) : [];
-        data.menuItems = rawItems.map((item: any) => ({ name: String(item?.name || '').trim().slice(0, 100), price: Number(item?.price) })).filter((item: { name: string; price: number }) => item.name && Number.isFinite(item.price) && item.price >= 0);
+        data.menuItems = rawItems.map((item: any) => ({ name: String(item?.name || '').trim().slice(0, 100), price: Number(item?.price), photo: menuPhoto(item?.photo || item?.image) })).filter((item: { name: string; price: number }) => item.name && Number.isFinite(item.price) && item.price >= 0).map(({ photo, ...item }: any) => photo ? { ...item, photo } : item);
         if (typeof body.publicContact === 'string') data.publicContact = body.publicContact.replace(/\D/g, '').slice(0, 20);
         if (typeof body.mapUrl === 'string') {
           if (body.mapUrl.trim()) {

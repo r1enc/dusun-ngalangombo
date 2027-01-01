@@ -34,17 +34,18 @@ export const PUT: APIRoute = async ({ request, locals }) => {
     const scope = String(body.scope || '');
     if (scope !== 'overall' && !scopes.has(scope)) return Response.json({ error: 'Pilih keseluruhan dukuh atau salah satu wilayah RT.' }, { status: 400 });
     const source = body.data && typeof body.data === 'object' ? body.data : {};
-    const readCount = (key: string) => {
-      const value = source[key];
+    const ageGroups = source.ageGroups && typeof source.ageGroups === 'object' ? source.ageGroups : source;
+    const readCount = (key: string, group: Record<string, any> = source) => {
+      const value = group[key];
       return Number.isInteger(value) && value >= 0 && value <= 1000000 ? value : null;
     };
     const population = readCount('population');
     const male = readCount('male');
     const female = readCount('female');
     const households = readCount('households');
-    const children = readCount('children');
-    const productive = readCount('productive');
-    const elderly = readCount('elderly');
+    const children = readCount('children', ageGroups);
+    const productive = readCount('productive', ageGroups);
+    const elderly = readCount('elderly', ageGroups);
     if ([population, male, female, households, children, productive, elderly].some((value) => value === null)) {
       return Response.json({ error: 'Isi semua jumlah dengan angka bulat nol atau lebih.' }, { status: 400 });
     }

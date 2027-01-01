@@ -43,6 +43,8 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
               for (const menuItem of item.menuItems) {
                 if (!menuItem || typeof menuItem.name !== 'string') continue;
                 const entry = document.createElement('li');
+                const menuPhoto = menuItem.photo || menuItem.image;
+                if (menuPhoto?.url && /^https:\/\//i.test(String(menuPhoto.url))) { entry.classList.add('menu-item-has-photo'); const photo = document.createElement('img'); photo.src = optimizedImageUrl(String(menuPhoto.url), 180); photo.alt = String(menuPhoto.alt || menuItem.name); photo.loading = 'lazy'; entry.append(photo); }
                 const name = document.createElement('span'); name.textContent = menuItem.name;
                 const price = document.createElement('strong'); price.textContent = `Rp ${Number(menuItem.price || 0).toLocaleString('id-ID')}`;
                 entry.append(name, price); menuList.append(entry);
