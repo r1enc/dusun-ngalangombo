@@ -1614,3 +1614,19 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
   }
 }
 @media (prefers-reduced-motion: reduce) { .hero-scene img { transform: none; will-change: auto; } }
+
+/* Narrow, contained fades at each homepage section join. */
+.home-about { background: linear-gradient(180deg, #53604c 0, var(--ink) 46px, var(--ink) 100%) !important; }
+.home-about::before, .home-about::after, .home-rt-detail::after, .site-footer::before { display: none !important; }
+.home-rt-experience {
+  background: linear-gradient(180deg, var(--ink) 0, #d6d8ca 24px, var(--paper) 48px, var(--paper) 100%) !important;
+}
+.home-rt-detail {
+  background: linear-gradient(180deg, var(--paper) 0, #d9d4c5 24px, #b8ad98 50px, #b8ad98 100%) !important;
+}
+.home-news {
+  background: linear-gradient(180deg, #b8ad98 0, #ddd8ca 24px, var(--paper) 50px, var(--paper) 100%);
+}
+.site-footer {
+  background: linear-gradient(180deg, var(--paper) 0, #d4d1c1 24px, var(--ink) 50px, var(--ink) 100%) !important;
+}
