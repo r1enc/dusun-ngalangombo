@@ -16,18 +16,15 @@ service cloud.firestore {
     // cannot redact individual fields from a readable document.
     match /news/{id} {
       allow read: if isPublished() || isAdmin();
-      allow create, update: if isAdmin();
-      allow delete: if false;
+      allow create, update, delete: if isAdmin();
     }
     match /umkm/{id} {
       allow read: if isPublished() || isAdmin();
-      allow create, update: if isAdmin();
-      allow delete: if false;
+      allow create, update, delete: if isAdmin();
     }
     match /galleryAlbums/{id} {
       allow read: if isPublished() || isAdmin();
-      allow create, update: if isAdmin();
-      allow delete: if false;
+      allow create, update, delete: if isAdmin();
     }
     match /galleryPhotos/{id} {
       allow read: if isPublished() || isAdmin();
@@ -41,8 +38,7 @@ service cloud.firestore {
     }
     match /mapPlaces/{id} {
       allow read: if isPublished() || isAdmin();
-      allow create, update: if isAdmin();
-      allow delete: if false;
+      allow create, update, delete: if isAdmin();
     }
     match /populationStats/{id} {
       allow read: if isPublished() || isAdmin();

@@ -1501,3 +1501,57 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 .gallery-grid .album-photo-gallery .news-photo-stage { flex: 0 0 auto; height: auto !important; }
 .gallery-grid .album-photo-gallery .news-photo-main { display: block; width: 100%; height: auto !important; }
 .news-photo-thumbnails { flex: 0 0 auto; min-height: 62px; }
+
+/* Homepage landscape and its portrait composition. */
+.hero {
+  height: calc(100svh - 76px);
+  min-height: 560px;
+  background: linear-gradient(180deg, #e4e4dc 0%, #d3d8cc 70%, #889779 100%);
+  color: #17352a;
+}
+.hero::before, .hero::after { display: none; }
+.hero-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hero-scene img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.hero-scene-mobile { display: none; }
+.hero .hero-copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(30px, 7vh, 85px) 24px 6vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.hero .hero-copy h1 {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  text-align: center;
+  font: 400 clamp(52px, 7vw, 109px)/.98 var(--serif);
+  letter-spacing: normal;
+  -webkit-text-stroke: 0;
+}
+.hero .hero-copy h1 span { display: block; }
+.hero .hero-copy h1 .script-accent { font-size: 1.08em; -webkit-text-stroke: 0; }
+.hero .hero-copy .outline-link {
+  margin: 0;
+  padding: 0 26px;
+  min-height: 50px;
+  border: 1px solid rgba(23,53,42,.55);
+  border-radius: 999px;
+  background: #e0e1d6;
+  color: #17352a;
+}
+.hero .hero-copy .outline-link:hover { background: #f4f1e6; }
+@media (max-width: 767px) {
+  .hero { height: calc(100svh - 70px); min-height: 540px; }
+  .hero-scene-desktop { display: none; }
+  .hero-scene-mobile { display: block; }
+  .hero .hero-copy { padding: clamp(34px, 6vh, 60px) 16px 5vh; }
+  .hero .hero-copy h1 { font-size: clamp(38px, 11.5vw, 72px); line-height: .98; }
+  .hero .hero-copy .outline-link { min-height: 46px; padding: 0 21px; font-size: 14px; }
+}

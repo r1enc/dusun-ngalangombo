@@ -12,9 +12,11 @@ import { regions, site } from '../data/site';
   }).replace(/</g, '\\u003c')} />
 
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <h1 id="hero-title">Satu <em class="script-accent">padukuhan,</em><br />banyak <em class="script-accent">cerita.</em></h1>
-      <div class="hero-bottom"><a class="outline-link" href="/profil/">Kenali padukuhan <span aria-hidden="true">→</span></a></div>
+    <div class="hero-scene hero-scene-desktop" aria-hidden="true"><img src="/images/hero-padukuhan-karst.svg" alt="" fetchpriority="high" /></div>
+    <div class="hero-scene hero-scene-mobile" aria-hidden="true"><img src="/images/hero-padukuhan-karst-mobile.svg" alt="" fetchpriority="high" /></div>
+    <div class="hero-copy hero-copy-desktop">
+      <h1 id="hero-title"><span>Satu <em class="script-accent">padukuhan,</em></span><span>banyak <em class="script-accent">cerita.</em></span></h1>
+      <a class="outline-link" href="/profil/">Kenali padukuhan <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
