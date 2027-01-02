@@ -1482,6 +1482,10 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 .admin-list-row .admin-list-info span { display: inline-flex; width: max-content; max-width: 100%; align-items: center; padding: 3px 9px; border: 1px solid rgba(24,52,40,.12); border-radius: 999px; background: #f1efe4; color: #596758; font-size: 11px; line-height: 1.35; }
 .admin-list-row .admin-icon-action { display: grid !important; width: 34px; height: 34px; min-height: 34px !important; flex: 0 0 34px; place-items: center; padding: 0 !important; border: 1px solid rgba(24,52,40,.18); border-radius: 9px; background: #f4f1e6; color: #183428; cursor: pointer; }
 .admin-list-row .admin-icon-action:hover { background: #d3e18e; }
+.admin-workspace-collection .admin-content-card { display: block; height: auto; min-height: 0; overflow: visible; padding: clamp(20px, 3vw, 34px); }
+.admin-workspace-collection #admin-list { display: grid; min-width: 0; gap: 9px; margin-top: 14px; }
+.admin-workspace-collection #admin-list > .admin-list-row { width: 100%; min-width: 0; margin: 0; padding: 13px 15px; }
+.admin-workspace-collection .admin-row-actions { flex: 0 0 auto; }
 .admin-icon-action svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .admin-icon-action:disabled { opacity: .55; cursor: progress; }
 .existing-photo-manager { display: grid; gap: 10px; margin: 14px 0 18px; padding: 13px; border: 1px solid rgba(24,52,40,.16); border-radius: 12px; background: #fbfaf5; color: #183428; font: 600 13px/1.35 var(--sans); }
