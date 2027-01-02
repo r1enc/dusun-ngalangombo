@@ -20,21 +20,26 @@ import AdminLayout from '../layouts/AdminLayout.astro';
         <label>Lansia<input name="elderly" type="number" min="0" max="1000000" step="1" value="0" required /></label>
       </div></fieldset>
       <fieldset class="population-admin-group"><legend>Pekerjaan</legend><p class="field-hint">Tambahkan jumlah warga untuk setiap jenis pekerjaan. Baris boleh dikosongkan.</p><div id="population-jobs" class="population-job-rows"></div><button id="population-add-job" class="admin-secondary-button" type="button">＋ Tambah pekerjaan</button></fieldset>
+      <fieldset id="population-officials-fieldset" class="population-admin-group"><legend>Pengurus dukuh</legend><p class="field-hint">Isi jabatan dan nama pengurus. Data ini dicatat pada keseluruhan dukuh.</p><div id="population-officials" class="population-official-rows"></div><button id="population-add-official" class="admin-secondary-button" type="button">＋ Tambah pengurus</button></fieldset>
       <div class="population-admin-actions"><button class="admin-submit" type="submit">Simpan data</button><p id="population-message" class="form-message" role="status" aria-live="polite"></p></div>
     </form>
   </section>
   <script>
     const notifyPopulation = (message: string, tone: 'success' | 'error' = 'success') => window.dispatchEvent(new CustomEvent('admin:toast', { detail: { message, tone } }));
     interface Job { name: string; count: number; }
+    interface Official { title: string; name: string; }
     interface Stats { population: number; male: number; female: number; households: number; ageGroups: { children: number; productive: number; elderly: number }; jobs: Job[]; }
     const form = document.querySelector<HTMLFormElement>('#population-form');
     const scopeField = document.querySelector<HTMLSelectElement>('#population-scope');
     const jobsRoot = document.querySelector<HTMLElement>('#population-jobs');
     const message = document.querySelector<HTMLElement>('#population-message');
     const addJobButton = document.querySelector<HTMLButtonElement>('#population-add-job');
+    const officialsFieldset = document.querySelector<HTMLFieldSetElement>('#population-officials-fieldset');
+    const officialsRoot = document.querySelector<HTMLElement>('#population-officials');
+    const addOfficialButton = document.querySelector<HTMLButtonElement>('#population-add-official');
     const numberKeys = ['population', 'households', 'male', 'female', 'children', 'productive', 'elderly'];
     const blankStats = (): Stats => ({ population: 0, male: 0, female: 0, households: 0, ageGroups: { children: 0, productive: 0, elderly: 0 }, jobs: [] });
-    let saved: { overall?: Stats | null; regions?: Record<string, Stats> } = {};
+    let saved: { overall?: Stats | null; regions?: Record<string, Stats>; officials?: Official[] } = {};
     const addJobRow = (job: Job = { name: '', count: 0 }) => {
       if (!jobsRoot || jobsRoot.children.length >= 20) return;
       const row = document.createElement('div'); row.className = 'population-job-row';
@@ -45,9 +50,25 @@ import AdminLayout from '../layouts/AdminLayout.astro';
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'menu-remove-button'; remove.textContent = 'Hapus'; remove.setAttribute('aria-label', 'Hapus pekerjaan'); remove.addEventListener('click', () => row.remove());
       row.append(nameLabel, countLabel, remove); jobsRoot.append(row);
     };
+    const renderOfficials = () => {
+      if (!officialsRoot) return;
+      officialsRoot.replaceChildren();
+      const officials = saved.officials?.length ? saved.officials : [{ title: '', name: '' }];
+      officials.forEach((official) => {
+        const row = document.createElement('div'); row.className = 'population-official-row';
+        const titleLabel = document.createElement('label'); titleLabel.textContent = 'Jabatan';
+        const title = document.createElement('input'); title.name = 'official-title'; title.maxLength = 80; title.placeholder = 'Contoh: Dukuh'; title.value = official.title || ''; titleLabel.append(title);
+        const nameLabel = document.createElement('label'); nameLabel.textContent = 'Nama pengurus';
+        const name = document.createElement('input'); name.name = 'official-name'; name.maxLength = 100; name.placeholder = 'Nama lengkap'; name.value = official.name || ''; nameLabel.append(name);
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'menu-remove-button'; remove.textContent = 'Hapus'; remove.setAttribute('aria-label', 'Hapus baris pengurus'); remove.addEventListener('click', () => row.remove());
+        row.append(titleLabel, nameLabel, remove); officialsRoot.append(row);
+      });
+    };
     const renderScope = () => {
       if (!form || !scopeField) return;
       const current = scopeField.value === 'overall' ? saved.overall : saved.regions?.[scopeField.value];
+      if (officialsFieldset) officialsFieldset.hidden = scopeField.value !== 'overall';
+      renderOfficials();
       const data = current || blankStats();
       for (const key of numberKeys) { const input = form.elements.namedItem(key) as HTMLInputElement | null; if (input) input.value = String(key === 'children' || key === 'productive' || key === 'elderly' ? data.ageGroups?.[key] || 0 : data[key as keyof Stats] || 0); }
       jobsRoot?.replaceChildren();
@@ -65,13 +86,24 @@ import AdminLayout from '../layouts/AdminLayout.astro';
     };
     scopeField?.addEventListener('change', renderScope);
     addJobButton?.addEventListener('click', () => addJobRow());
+    addOfficialButton?.addEventListener('click', () => {
+      if (!officialsRoot || officialsRoot.children.length >= 20) return;
+      const existing = saved.officials; saved.officials = [...(existing || []), { title: '', name: '' }]; renderOfficials();
+      const inputs = officialsRoot.querySelectorAll<HTMLInputElement>('.population-official-row:last-child input'); inputs[0]?.focus();
+    });
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!form.reportValidity() || !scopeField) return;
       const readNumber = (name: string) => Number((form.elements.namedItem(name) as HTMLInputElement).value || 0);
       const jobs = Array.from(jobsRoot?.querySelectorAll<HTMLElement>('.population-job-row') || []).map((row) => ({ name: (row.querySelector<HTMLInputElement>('[name="job-name"]')?.value || '').trim(), count: Number(row.querySelector<HTMLInputElement>('[name="job-count"]')?.value || 0) })).filter((job) => job.name);
       if (jobs.some((job) => !Number.isInteger(job.count) || job.count < 0)) { if (message) message.textContent = 'Jumlah pekerjaan harus berupa angka bulat nol atau lebih.'; return; }
-      const data: Stats = { population: readNumber('population'), households: readNumber('households'), male: readNumber('male'), female: readNumber('female'), ageGroups: { children: readNumber('children'), productive: readNumber('productive'), elderly: readNumber('elderly') }, jobs };
+      const data: Stats & { officials?: Official[] } = { population: readNumber('population'), households: readNumber('households'), male: readNumber('male'), female: readNumber('female'), ageGroups: { children: readNumber('children'), productive: readNumber('productive'), elderly: readNumber('elderly') }, jobs };
+      if (scopeField.value === 'overall') {
+        const rows = Array.from(officialsRoot?.querySelectorAll<HTMLElement>('.population-official-row') || []);
+        const officials = rows.map((row) => ({ title: (row.querySelector<HTMLInputElement>('[name="official-title"]')?.value || '').trim(), name: (row.querySelector<HTMLInputElement>('[name="official-name"]')?.value || '').trim() })).filter((official) => official.title || official.name);
+        if (officials.some((official) => !official.title || !official.name)) { const notice = 'Isi jabatan dan nama pengurus pada setiap baris, atau hapus baris yang kosong.'; if (message) message.textContent = notice; notifyPopulation(notice, 'error'); return; }
+        data.officials = officials;
+      }
       const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]'); if (submit) submit.disabled = true;
       if (message) message.textContent = 'Menyimpan…';
       try {

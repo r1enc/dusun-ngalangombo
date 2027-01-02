@@ -1679,6 +1679,10 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 .population-admin-actions { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
 .population-admin-actions .admin-submit { margin: 0; }
 .population-admin-actions .form-message { margin: 0; }
+.population-official-rows { display:grid; gap:10px; }
+.population-official-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto; gap:12px; align-items:end; }
+.population-official-row label { display:block; margin:0; }
+.population-official-row .menu-remove-button { min-height:46px; margin:0; }
 .population-data-section { max-width: 1200px; }
 .page-content.population-data-section { padding-inline: clamp(20px,1.25vw,24px) !important; }
 .population-data-heading { margin-bottom: 24px; }
@@ -1703,6 +1707,13 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 .population-chart-legend i { width: 11px; height: 11px; border-radius: 3px; }
 .population-chart-legend strong { color: var(--ink); }
 .population-jobs-card { margin-top: 14px; }
+.population-officials { margin-top:14px; padding:clamp(19px,3vw,28px); border:1px solid rgba(24,52,40,.1); border-radius:18px; background:#fffefa; }
+.population-officials[hidden] { display:none; }
+.population-officials h3 { margin:8px 0 18px; font:400 30px/1.1 var(--serif); }
+.population-officials-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
+.population-official-card { display:grid; gap:5px; padding:14px 16px; border:1px solid rgba(24,52,40,.12); border-radius:12px; background:#f7f4eb; }
+.population-official-card span { color:var(--muted); font-size:12px; }
+.population-official-card strong { color:var(--ink); font-size:16px; }
 .population-jobs-list { display: grid; gap: 15px; }
 .population-job-stat-label { display: flex; justify-content: space-between; gap: 14px; margin-bottom: 6px; font-size: 14px; }
 .population-job-stat-label strong { color: var(--muted); font-size: 12px; }
@@ -1722,6 +1733,7 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
 @media (max-width: 720px) {
   .population-admin-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .population-job-row { grid-template-columns: minmax(0,1fr) 120px auto; gap: 8px; }
+  .population-official-row { grid-template-columns:1fr 1fr auto; gap:8px; }
   .population-chart-grid { grid-template-columns: 1fr; }
   .population-chart-content { justify-content: flex-start; }
   .population-pie { flex-basis: 128px; width: 128px; }
@@ -1736,6 +1748,8 @@ html { scrollbar-color: #52634e #f4f1e6; scrollbar-width: thin; }
   .population-metrics { gap: 9px; }
   .population-metrics article { align-items: flex-start; flex-direction: column; gap: 8px; padding: 17px; }
   .population-job-row { grid-template-columns: minmax(0,1fr) 100px; }
+  .population-official-row { grid-template-columns:1fr 1fr; }
+  .population-official-row .menu-remove-button { grid-column:1/-1; justify-self:start; min-height:38px; }
   .population-job-row .menu-remove-button { grid-column: 1/-1; justify-self: start; min-height: 38px; }
   .population-admin-actions { align-items: flex-start; flex-direction: column; }
 }

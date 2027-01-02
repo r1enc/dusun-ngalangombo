@@ -53,6 +53,13 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       name: String(job?.name || '').trim().slice(0, 80),
       count: Number(job?.count),
     })).filter((job: { name: string; count: number }) => job.name && Number.isInteger(job.count) && job.count >= 0 && job.count <= 1000000) : [];
+    let officials: Array<{ title: string; name: string }> | undefined;
+    if (scope === 'overall' && source.officials !== undefined) {
+      if (!Array.isArray(source.officials) || source.officials.length > 20) return Response.json({ error: 'Maksimal 20 baris pengurus dukuh.' }, { status: 400 });
+      const inputOfficials = source.officials.map((official: any) => ({ title: String(official?.title || '').trim().slice(0, 80), name: String(official?.name || '').trim().slice(0, 100) }));
+      if (inputOfficials.some((official: { title: string; name: string }) => Boolean(official.title) !== Boolean(official.name))) return Response.json({ error: 'Isi jabatan dan nama untuk setiap baris pengurus.' }, { status: 400 });
+      officials = inputOfficials.filter((official: { title: string; name: string }) => official.title && official.name);
+    }
     const data = { population, male, female, households, ageGroups: { children, productive, elderly }, jobs };
     const now = new Date().toISOString();
     let current: Record<string, any>;
@@ -64,7 +71,7 @@ export const PUT: APIRoute = async ({ request, locals }) => {
     }
     if (scope === 'overall') current.overall = data;
     else current.regions = { ...(current.regions || {}), [scope]: data };
-    const payload = { status: 'published', overall: current.overall || null, regions: current.regions || {}, updatedAt: now, updatedBy: auth.admin.uid };
+    const payload = { status: 'published', overall: current.overall || null, regions: current.regions || {}, officials: officials ?? (Array.isArray(current.officials) ? current.officials : []), updatedAt: now, updatedBy: auth.admin.uid };
     try {
       await firestoreGet(request, auth.admin, 'populationStats', 'summary');
       await firestoreUpdate(request, auth.admin, 'populationStats', 'summary', payload);
