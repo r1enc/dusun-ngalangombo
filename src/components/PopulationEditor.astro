@@ -20,7 +20,7 @@ import AdminLayout from '../layouts/AdminLayout.astro';
         <label>Lansia<input name="elderly" type="number" min="0" max="1000000" step="1" value="0" required /></label>
       </div></fieldset>
       <fieldset class="population-admin-group"><legend>Pekerjaan</legend><p class="field-hint">Tambahkan jumlah warga untuk setiap jenis pekerjaan. Baris boleh dikosongkan.</p><div id="population-jobs" class="population-job-rows"></div><button id="population-add-job" class="admin-secondary-button" type="button">＋ Tambah pekerjaan</button></fieldset>
-      <fieldset id="population-officials-fieldset" class="population-admin-group"><legend>Pengurus dukuh</legend><p class="field-hint">Isi jabatan dan nama pengurus. Data ini dicatat pada keseluruhan dukuh.</p><div id="population-officials" class="population-official-rows"></div><button id="population-add-official" class="admin-secondary-button" type="button">＋ Tambah pengurus</button></fieldset>
+      <fieldset id="population-officials-fieldset" class="population-admin-group"><legend>Pengurus dukuh</legend><p class="field-hint">Isi jabatan dan nama pengurus. Data ini dicatat pada keseluruhan dukuh.</p><div id="population-officials" class="population-official-rows"></div><button id="population-add-official" class="admin-secondary-button" type="button">＋ Tambah pengurus</button><button id="population-save-officials" class="admin-secondary-button" type="button">Simpan pengurus</button><p id="population-official-message" class="form-message" role="status" aria-live="polite"></p></fieldset>
       <div class="population-admin-actions"><button class="admin-submit" type="submit">Simpan data</button><p id="population-message" class="form-message" role="status" aria-live="polite"></p></div>
     </form>
   </section>
@@ -37,6 +37,8 @@ import AdminLayout from '../layouts/AdminLayout.astro';
     const officialsFieldset = document.querySelector<HTMLFieldSetElement>('#population-officials-fieldset');
     const officialsRoot = document.querySelector<HTMLElement>('#population-officials');
     const addOfficialButton = document.querySelector<HTMLButtonElement>('#population-add-official');
+    const saveOfficialsButton = document.querySelector<HTMLButtonElement>('#population-save-officials');
+    const officialsMessage = document.querySelector<HTMLElement>('#population-official-message');
     const numberKeys = ['population', 'households', 'male', 'female', 'children', 'productive', 'elderly'];
     const blankStats = (): Stats => ({ population: 0, male: 0, female: 0, households: 0, ageGroups: { children: 0, productive: 0, elderly: 0 }, jobs: [] });
     let saved: { overall?: Stats | null; regions?: Record<string, Stats>; officials?: Official[] } = {};
@@ -90,6 +92,24 @@ import AdminLayout from '../layouts/AdminLayout.astro';
       if (!officialsRoot || officialsRoot.children.length >= 20) return;
       const existing = saved.officials; saved.officials = [...(existing || []), { title: '', name: '' }]; renderOfficials();
       const inputs = officialsRoot.querySelectorAll<HTMLInputElement>('.population-official-row:last-child input'); inputs[0]?.focus();
+    });
+    saveOfficialsButton?.addEventListener('click', async () => {
+      if (!officialsRoot) return;
+      const rows = Array.from(officialsRoot.querySelectorAll<HTMLElement>('.population-official-row'));
+      const officials = rows.map((row) => ({ title: (row.querySelector<HTMLInputElement>('[name="official-title"]')?.value || '').trim(), name: (row.querySelector<HTMLInputElement>('[name="official-name"]')?.value || '').trim() })).filter((official) => official.title || official.name);
+      if (officials.some((official) => !official.title || !official.name)) { const notice = 'Isi jabatan dan nama, atau hapus baris yang kosong.'; if (officialsMessage) officialsMessage.textContent = notice; notifyPopulation(notice, 'error'); return; }
+      saveOfficialsButton.disabled = true;
+      if (officialsMessage) officialsMessage.textContent = 'Menyimpan pengurus…';
+      try {
+        const stats = saved.overall || blankStats();
+        const response = await fetch('/api/admin/population', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scope: 'overall', data: { ...stats, officials } }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Gagal menyimpan pengurus.');
+        saved = result.population; renderScope();
+        if (officialsMessage) officialsMessage.textContent = 'Pengurus berhasil disimpan dan ditampilkan di Profil.';
+        notifyPopulation('Data pengurus berhasil disimpan.');
+      } catch (error) { const notice = error instanceof Error ? error.message : 'Gagal menyimpan pengurus.'; if (officialsMessage) officialsMessage.textContent = notice; notifyPopulation(notice, 'error'); }
+      finally { saveOfficialsButton.disabled = false; }
     });
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
