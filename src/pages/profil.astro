@@ -7,13 +7,33 @@ import MapPanel from '../components/MapPanel.astro';
   <div class="page-content profile-grid"><nav class="toc" aria-labelledby="daftar-isi"><h2 id="daftar-isi">Di halaman ini</h2><a href="#sejarah">Sejarah</a><a href="#fasilitas">Fasilitas</a><a href="#pengurus">Pengurus</a><a href="#peta">Peta</a></nav><div>
     <section class="profile-section" id="sejarah"><span class="eyebrow">[ SEJARAH SINGKAT ]</span><h2>Sejarah dukuh</h2><p>Sejarah dan cerita asal-usul Dukuh Ngalangombo akan ditambahkan setelah dikonfirmasi oleh pengurus dan warga.</p></section>
     <section class="profile-section" id="fasilitas"><div class="profile-section-heading"><div><span class="eyebrow">[ FASILITAS UMUM ]</span><h2>Fasilitas <em>umum</em></h2></div><a class="toc-pill" href="#daftar-isi">↑ Daftar isi</a></div><div class="facility-list" id="profile-facilities" aria-live="polite"></div><p class="profile-empty" id="profile-facilities-empty">Daftar fasilitas akan tampil setelah dicatat pengurus dukuh.</p></section>
-    <section class="profile-section" id="pengurus"><span class="eyebrow">[ STRUKTUR DUKUH ]</span><h2>Pengurus <em>dukuh</em></h2><p>Pengurus yang melayani warga Ngalangombo. Untuk pertanyaan, hubungi pengurus melalui halaman Kontak.</p><div class="leadership-list"><article class="leader-card leader-primary"><span>KEPALA DUKUH</span><strong>Belum diisi</strong></article><article class="leader-card"><span>KETUA RW</span><strong>Belum diisi</strong></article><article class="leader-card leader-nested"><span>KETUA RT 01</span><strong>Belum diisi</strong></article><article class="leader-card leader-nested"><span>KETUA RT 02</span><strong>Belum diisi</strong></article><article class="leader-card leader-nested"><span>KETUA RT 03</span><strong>Belum diisi</strong></article><article class="leader-card leader-nested"><span>KETUA RT 04</span><strong>Belum diisi</strong></article></div></section>
+    <section class="profile-section" id="pengurus"><span class="eyebrow">[ STRUKTUR DUKUH ]</span><h2>Pengurus <em>dukuh</em></h2><p>Pengurus yang melayani warga Ngalangombo. Untuk pertanyaan, hubungi pengurus melalui halaman Kontak.</p><div class="leadership-list" id="profile-leadership" aria-live="polite"></div><p class="profile-empty" id="profile-leadership-empty">Data pengurus belum diisi oleh admin.</p></section>
   </div></div>
   <div id="peta"><MapPanel compact={false} /></div>
   <script>
     import { firebaseReady } from '../lib/firebase';
     const list = document.querySelector<HTMLElement>('#profile-facilities');
     const empty = document.querySelector<HTMLElement>('#profile-facilities-empty');
+    const leaders = document.querySelector<HTMLElement>('#profile-leadership');
+    const leadersEmpty = document.querySelector<HTMLElement>('#profile-leadership-empty');
+    if (firebaseReady && leaders && leadersEmpty) {
+      try {
+        const [{ db }, { doc, getDoc }] = await Promise.all([import('../lib/firebase-public-db'), import('firebase/firestore/lite')]);
+        if (!db) throw new Error('Firebase belum aktif.');
+        const snapshot = await getDoc(doc(db, 'populationStats', 'summary'));
+        const officials = snapshot.exists() && Array.isArray(snapshot.data().officials) ? snapshot.data().officials : [];
+        const valid = officials.filter((official: any) => official?.title && official?.name);
+        if (valid.length) {
+          leadersEmpty.hidden = true;
+          valid.forEach((official: any, index: number) => {
+            const card = document.createElement('article'); card.className = `leader-card${index === 0 ? ' leader-primary' : ''}`;
+            const title = document.createElement('span'); title.textContent = String(official.title).toLocaleUpperCase('id-ID');
+            const name = document.createElement('strong'); name.textContent = String(official.name);
+            card.append(title, name); leaders.append(card);
+          });
+        }
+      } catch { leadersEmpty.textContent = 'Data pengurus belum dapat dimuat. Silakan coba lagi nanti.'; }
+    }
     if (firebaseReady && list && empty) {
       try {
         const [{ db }, { collection, getDocs, query, where }] = await Promise.all([import('../lib/firebase-public-db'), import('firebase/firestore/lite')]);

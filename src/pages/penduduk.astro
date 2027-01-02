@@ -22,7 +22,6 @@ import MapPanel from '../components/MapPanel.astro';
       </div>
       <section class="population-jobs-card" aria-labelledby="population-jobs-title"><span class="eyebrow">PROFIL WARGA</span><h3 id="population-jobs-title">Pekerjaan</h3><div id="population-jobs-list" class="population-jobs-list"></div></section>
     </div>
-    <section id="population-officials-section" class="population-officials" aria-labelledby="population-officials-title" hidden><span class="eyebrow">PENGURUS PADUKUHAN</span><h3 id="population-officials-title">Pengurus dukuh</h3><div id="population-officials-list" class="population-officials-list"></div></section>
     <div id="population-empty" class="population-no-data" hidden><h3>Data wilayah ini belum diisi.</h3><p>Pengurus dapat menambahkan jumlah warga dan rinciannya melalui panel admin.</p></div>
   </section>
   <section class="page-content population-map-intro"><span class="eyebrow">[ PETA WILAYAH RT ]</span><h2>Di mana tiap RT</h2><p>Pilih wilayah RT pada peta untuk menyorot wilayahnya.</p></section><MapPanel heading={false} />
@@ -34,24 +33,10 @@ import MapPanel from '../components/MapPanel.astro';
     const empty = document.querySelector<HTMLElement>('#population-empty');
     const caption = document.querySelector<HTMLElement>('#population-scope-caption');
     const buttons = document.querySelectorAll<HTMLButtonElement>('[data-population-scope]');
-    const officialsSection = document.querySelector<HTMLElement>('#population-officials-section');
-    const officialsList = document.querySelector<HTMLElement>('#population-officials-list');
     const number = (value: unknown) => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
     let population: any = null;
     let selectedScope = 'overall';
     const format = (value: unknown) => number(value).toLocaleString('id-ID');
-    const renderOfficials = (officials: unknown) => {
-      if (!officialsSection || !officialsList) return;
-      const items = Array.isArray(officials) ? officials.filter((item: any) => item && String(item.title || '').trim() && String(item.name || '').trim()) : [];
-      officialsList.replaceChildren();
-      officialsSection.hidden = selectedScope !== 'overall' || items.length === 0;
-      for (const official of items) {
-        const item = document.createElement('article'); item.className = 'population-official-card';
-        const title = document.createElement('span'); title.textContent = String(official.title).trim();
-        const name = document.createElement('strong'); name.textContent = String(official.name).trim();
-        item.append(title, name); officialsList.append(item);
-      }
-    };
     const renderPie = (chartId: string, legendId: string, parts: Array<{ label: string; count: number; color: string }>) => {
       const chart = document.querySelector<HTMLElement>(`#${chartId}`);
       const legend = document.querySelector<HTMLElement>(`#${legendId}`);
@@ -70,7 +55,6 @@ import MapPanel from '../components/MapPanel.astro';
       const data = selectedScope === 'overall' ? population?.overall : population?.regions?.[selectedScope];
       if (caption) caption.textContent = selectedScope === 'overall' ? 'Keseluruhan dukuh' : selectedScope;
       buttons.forEach((button) => { const active = button.dataset.populationScope === selectedScope; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
-      renderOfficials(population?.officials);
       if (!data) { if (dashboard) dashboard.hidden = true; if (empty) empty.hidden = false; if (status) status.hidden = true; return; }
       if (empty) empty.hidden = true; if (dashboard) dashboard.hidden = false; if (status) status.hidden = true;
       const total = document.querySelector<HTMLElement>('#population-total'); const households = document.querySelector<HTMLElement>('#population-households');
