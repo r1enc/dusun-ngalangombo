@@ -103,6 +103,7 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
     const statusMessage = document.querySelector<HTMLElement>('#admin-status');
     const form = document.querySelector<HTMLFormElement>('#content-form');
     const saveMessage = document.querySelector<HTMLElement>('#save-message');
+    const notifyAdmin = (message: string, tone: 'success' | 'error' = 'success') => window.dispatchEvent(new CustomEvent('admin:toast', { detail: { message, tone } }));
     const typeField = document.querySelector<HTMLSelectElement>('#content-type');
     const collectionFilter = document.querySelector<HTMLSelectElement>('#collection-filter');
     const slugField = document.querySelector<HTMLInputElement>('#content-slug');
@@ -263,7 +264,7 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
       if (mapPositionStatus) mapPositionStatus.textContent = `Titik dipilih · X ${Math.round(Number(mapXField!.value))}% · Y ${Math.round(Number(mapYField!.value))}%`;
     });
     mapPicker?.addEventListener('mapviewchange', paintPickedMarker);
-    mapPositionClear?.addEventListener('click', () => { if (mapXField) mapXField.value = ''; if (mapYField) mapYField.value = ''; paintPickedMarker(); if (mapPositionStatus) mapPositionStatus.textContent = 'Belum memilih titik.'; });
+    mapPositionClear?.addEventListener('click', () => { if (mapXField) mapXField.value = ''; if (mapYField) mapYField.value = ''; paintPickedMarker(); if (mapPositionStatus) mapPositionStatus.textContent = 'Belum memilih titik.'; notifyAdmin('Penanda dibersihkan. Simpan konten untuk menerapkan perubahan.'); });
     form?.addEventListener('reset', () => { requestAnimationFrame(() => { paintPickedMarker(); if (mapPositionStatus) mapPositionStatus.textContent = 'Belum memilih titik.'; }); });
     const addMenuRow = (initial: { name?: string; price?: number; photo?: PhotoRecord; image?: PhotoRecord } = {}) => {
       if (!menuRows) return;
@@ -336,16 +337,16 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
             visibility.disabled = true;
             try {
               const response = await fetch('/api/admin/content', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collection: item.collection, id: item.id, status: status === 'published' ? 'archived' : 'published' }) });
-              const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || 'Status konten gagal diubah.'); await renderItems();
-            } catch (error) { if (statusMessage) statusMessage.textContent = error instanceof Error ? error.message : 'Status konten gagal diubah.'; visibility.disabled = false; }
+              const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || 'Status konten gagal diubah.'); await renderItems(); notifyAdmin(status === 'published' ? 'Konten disembunyikan dari situs.' : 'Konten berhasil ditampilkan di situs.');
+            } catch (error) { const message = error instanceof Error ? error.message : 'Status konten gagal diubah.'; if (statusMessage) statusMessage.textContent = message; notifyAdmin(message, 'error'); visibility.disabled = false; }
           });
           makeAction('Hapus konten', trash, async (event) => {
             if (!window.confirm(`Hapus “${String(item.title || item.name || 'konten')}” secara permanen?`)) return;
             const button = event.currentTarget as HTMLButtonElement; button.disabled = true;
             try {
               const response = await fetch('/api/admin/content', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collection: item.collection, id: item.id, action: 'delete' }) });
-              const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || 'Konten gagal dihapus.'); await renderItems();
-            } catch (error) { if (statusMessage) statusMessage.textContent = error instanceof Error ? error.message : 'Konten gagal dihapus.'; button.disabled = false; }
+              const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || 'Konten gagal dihapus.'); await renderItems(); notifyAdmin('Konten berhasil dihapus.');
+            } catch (error) { const message = error instanceof Error ? error.message : 'Konten gagal dihapus.'; if (statusMessage) statusMessage.textContent = message; notifyAdmin(message, 'error'); button.disabled = false; }
           });
           row.append(actions);
           list.append(row);
@@ -460,8 +461,11 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
         }
         const response = await fetch('/api/admin/content', { method: editing ? 'PATCH' : 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || 'Konten gagal disimpan ke Firestore.');
-        saveMessage.textContent = editing ? 'Perubahan berhasil disimpan.' : 'Konten berhasil disimpan.'; if (!editing) { form.reset(); if (slugField) delete slugField.dataset.edited; updateFields(); } else window.location.assign('/admin/koleksi/');
-      } catch (error) { saveMessage.textContent = error instanceof Error ? error.message : 'Konten gagal disimpan.'; }
+        saveMessage.textContent = editing ? 'Perubahan berhasil disimpan.' : 'Konten berhasil disimpan.';
+        const notice = editing ? 'Perubahan konten berhasil disimpan.' : (payload.status === 'published' ? 'Konten berhasil diterbitkan.' : 'Konten berhasil disimpan sebagai draft.');
+        if (editing) { sessionStorage.setItem('admin-toast-message', notice); window.location.assign('/admin/koleksi/'); }
+        else { notifyAdmin(notice); form.reset(); if (slugField) delete slugField.dataset.edited; updateFields(); }
+      } catch (error) { const message = error instanceof Error ? error.message : 'Konten gagal disimpan.'; saveMessage.textContent = message; notifyAdmin(message, 'error'); }
     });
     if (pageMode === 'dashboard') {
       try {
@@ -471,6 +475,10 @@ const pageTitle = mode === 'upload' ? 'Unggah konten' : mode === 'collection' ? 
         for (const [id, count] of [['stat-total', counts.total], ['stat-published', counts.published], ['stat-draft', counts.draft], ['stat-archived', counts.archived]] as const) { const node = document.querySelector<HTMLElement>(`#${id}`); if (node) node.textContent = String(count); }
         if (statusMessage) statusMessage.textContent = `${counts.total} konten tersimpan di Firestore.`;
       } catch { if (statusMessage) statusMessage.textContent = 'Data dashboard gagal dimuat dari Firestore.'; }
-    } else if (pageMode === 'collection') await renderItems();
+    } else if (pageMode === 'collection') {
+      await renderItems();
+      const notice = sessionStorage.getItem('admin-toast-message');
+      if (notice) { sessionStorage.removeItem('admin-toast-message'); notifyAdmin(notice); }
+    }
   </script>
 </AdminLayout>

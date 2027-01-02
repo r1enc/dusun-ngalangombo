@@ -24,6 +24,7 @@ import AdminLayout from '../layouts/AdminLayout.astro';
     </form>
   </section>
   <script>
+    const notifyPopulation = (message: string, tone: 'success' | 'error' = 'success') => window.dispatchEvent(new CustomEvent('admin:toast', { detail: { message, tone } }));
     interface Job { name: string; count: number; }
     interface Stats { population: number; male: number; female: number; households: number; ageGroups: { children: number; productive: number; elderly: number }; jobs: Job[]; }
     const form = document.querySelector<HTMLFormElement>('#population-form');
@@ -77,8 +78,8 @@ import AdminLayout from '../layouts/AdminLayout.astro';
         const response = await fetch('/api/admin/population', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scope: scopeField.value, data }) });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Gagal menyimpan data.');
-        saved = result.population; renderScope(); if (message) message.textContent = 'Data penduduk berhasil disimpan dan ditampilkan di situs.';
-      } catch (error) { if (message) message.textContent = error instanceof Error ? error.message : 'Gagal menyimpan data.'; }
+        saved = result.population; renderScope(); if (message) message.textContent = 'Data penduduk berhasil disimpan dan ditampilkan di situs.'; notifyPopulation('Data penduduk berhasil disimpan.');
+      } catch (error) { const notice = error instanceof Error ? error.message : 'Gagal menyimpan data.'; if (message) message.textContent = notice; notifyPopulation(notice, 'error'); }
       finally { if (submit) submit.disabled = false; }
     });
     load();

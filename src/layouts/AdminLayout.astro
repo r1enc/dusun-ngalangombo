@@ -36,6 +36,33 @@ Astro.response.headers.set('Cache-Control', 'no-store, private');
       <div class="admin-account"><a class="admin-view-site" href="/" target="_blank" rel="noopener">Lihat situs ↗</a><span>{admin?.email || 'Pengurus'}</span><button id="admin-logout" type="button">Keluar</button></div>
     </header>
     <main class="admin-main"><slot /></main>
+    <div id="admin-toast-region" class="admin-toast-region" aria-live="polite" aria-atomic="false"></div>
+    <script is:inline>
+      (() => {
+        const region = document.querySelector('#admin-toast-region');
+        if (!region) return;
+        window.addEventListener('admin:toast', (event) => {
+          const detail = event.detail || {};
+          if (!detail.message) return;
+          const toast = document.createElement('div');
+          toast.className = `admin-toast ${detail.tone === 'error' ? 'is-error' : 'is-success'}`;
+          toast.setAttribute('role', detail.tone === 'error' ? 'alert' : 'status');
+          const mark = document.createElement('span');
+          mark.className = 'admin-toast-mark';
+          mark.setAttribute('aria-hidden', 'true');
+          mark.textContent = detail.tone === 'error' ? '!' : '✓';
+          const text = document.createElement('span');
+          text.textContent = detail.message;
+          toast.append(mark, text);
+          region.append(toast);
+          requestAnimationFrame(() => toast.classList.add('is-visible'));
+          window.setTimeout(() => {
+            toast.classList.remove('is-visible');
+            window.setTimeout(() => toast.remove(), 240);
+          }, 3600);
+        });
+      })();
+    </script>
     <script>
       import { auth } from '../lib/firebase-auth';
       import { signOut } from 'firebase/auth';
